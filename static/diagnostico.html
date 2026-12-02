@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carsystem</title>
+<style>
+:root{--azul:#1d5fbf;--azulbg:#e7f0fd;--rojo:#c81e1e;--rojobg:#fdeaea;--ink:#16203a;--muted:#4b5568;--line:#d5dbe7;--bg:#f5f7fb;--card:#fff;--navy:#14265c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 50px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:clamp(24px,4vw,38px);color:var(--navy)}
+h2{margin:0 0 6px;font-size:20px;color:var(--navy)}
+h3{margin:0 0 4px;font-size:15px}
+p{margin:0}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.hero{background:var(--navy);color:#fff;border-radius:16px;padding:22px 24px}
+.hero .tag{color:#9cc2ff;font-weight:700;letter-spacing:1.4px;font-size:12px}
+.leyenda{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px}
+.chip.a{background:var(--azul);color:#fff}
+.chip.r{background:var(--rojo);color:#fff}
+.chip.v{background:#15803d;color:#fff}
+.chip.y{background:#e0a800;color:#1b2238}
+.chip.o{background:#f97316;color:#fff}
+.box.y{border-color:#e0a800;background:#fff7d6}.box.o{border-color:#f97316;background:#fff1e6}
+.scene{position:relative;width:100%;height:420px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,#ffffff,#e9eef8);overflow:hidden}
+.scene.s2{height:300px}
+.scene .lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.scene .lbl.bad{border-color:var(--rojo);color:var(--rojo)}
+.scene .lbl.ok{border-color:var(--azul);color:var(--azul)}
+.scene .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px}
+select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;min-height:42px}
+button{background:var(--azul);color:#fff;border:0;font-weight:700;cursor:pointer}
+button.s{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+button.r{background:var(--rojo)}
+.nodebtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:700px){.nodebtns{grid-template-columns:1fr 1fr}}
+.alarms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:700px){.alarms{grid-template-columns:1fr}}
+.al{border-radius:12px;border:2px solid var(--azul);background:var(--azulbg);padding:9px 11px}
+.al.on{border-color:var(--rojo);background:var(--rojobg)}
+.al b{display:block;font-size:13px}
+.al span{font-size:13px;color:var(--muted)}
+.log{height:150px;overflow:auto;margin-top:10px;background:#0f1a33;color:#dbe7ff;border-radius:12px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap}
+.log .ev{color:#8fc1ff;font-weight:700}
+.log .er{color:#ffb3b3;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:11px 13px;border:2px solid;display:flex;flex-direction:column;gap:3px}
+.box.a{border-color:var(--azul);background:var(--azulbg)}
+.box.r{border-color:var(--rojo);background:var(--rojobg)}
+.box .v{font-size:21px;font-weight:800}
+.box.a .v{color:var(--azul)}
+.box.r .v{color:var(--rojo)}
+.code{font-size:11px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;align-self:flex-start}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:800;font-size:12px;color:#fff}
+.pill.a{background:var(--azul)}.pill.r{background:var(--rojo)}.pill.n{background:#6b7280}
+.nav{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.nav a{font-size:13px;color:var(--azul);text-decoration:none;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px}
+section{scroll-margin-top:60px}
+.transito{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+@media(max-width:800px){.transito{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.transito{grid-template-columns:1fr}}
+.carril{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:#fff}
+.luz{width:22px;height:22px;border-radius:50%;flex:0 0 22px;box-shadow:0 0 0 4px rgba(0,0,0,.05)}
+.luz.v{background:#15803d;box-shadow:0 0 10px #15803d88}
+.luz.y{background:#e0a800;box-shadow:0 0 10px #e0a80088}
+.luz.r{background:#c81e1e;box-shadow:0 0 10px #c81e1e88}
+.carril b{display:block;font-size:14px}
+.carril span{font-size:12.5px;color:var(--muted)}
+.barra{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.barra>span{display:block;height:100%}
+.barra>span.v{background:#15803d}.barra>span.y{background:#e0a800}.barra>span.r{background:#c81e1e}
+.trans-total{margin-top:10px;font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:800px){.mgrid{grid-template-columns:1fr 1fr}}
+.mcard{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-size:13px}
+.mcard b{display:block;font-size:14px;color:var(--navy)}
+.mcard .n{font-weight:800;font-size:15px}
+.sec{font-size:12px;font-weight:700;color:var(--azul);margin-bottom:2px}
+.tw{overflow-x:auto}
+.tw table{min-width:560px}
+h3.sub{margin-top:16px}
+.pill.y{background:#e0a800;color:#1b2238}.pill.o{background:#f97316}
+
+/* Gestión de alarmas multientrada */
+.alarm-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.alarm-entry{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.alarm-entry.active{border:2px solid var(--rojo);background:#fff7f7}
+.alarm-entry h3{font-size:15px;color:var(--navy)}
+.alarm-entry label{gap:5px}
+.alarm-entry select{width:100%;min-width:0}
+.alarm-actions{display:flex;flex-wrap:wrap;gap:6px}
+.alarm-actions button{font-size:12px;min-height:36px;padding:7px 9px}
+button.alarm-test{background:#14265c}
+button.alarm-ack{background:#15803d}
+button.alarm-silence{background:#c81e1e}
+.alarm-state{font-size:12px;font-weight:700;color:var(--muted)}
+.alarm-state.red{color:#c81e1e}.alarm-state.yellow{color:#9a7200}.alarm-state.green{color:#15803d}
+.alarm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.alarm-toolbar button{font-size:13px}
+.alarm-current{border:1px solid var(--line);border-radius:10px;background:#f5f7fb;padding:10px 12px;margin-top:10px}
+.alarm-current strong{color:var(--navy)}
+.alarm-table-wrap{overflow-x:auto;margin-top:12px}
+.alarm-table{min-width:650px}
+.alarm-table td,.alarm-table th{font-size:12px}
+@media(max-width:820px){.alarm-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.alarm-panel{grid-template-columns:1fr}}
+
+.hero{background:linear-gradient(135deg,#0b1745,#14265c);display:flex;flex-wrap:wrap;gap:16px;align-items:center}.hero .tx{flex:1;min-width:260px}.hero img.logo{width:150px;border-radius:12px;border:1px solid #2a3b78;background:#101010}.hero h1{color:#fff}.hero .tag{color:#f7a65a;letter-spacing:.06em}.badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;border:1px solid #20c5b5;color:#7ff0e4;border-radius:999px;padding:3px 10px}
+h2{border-left:4px solid #f58220;padding-left:10px}
+.svgw{overflow-x:auto}.svgw svg{min-width:760px;width:100%;height:auto}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.trace-key{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:8px 0;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;font-size:12px;color:#334155}
+.trace-key span{display:flex;align-items:center;gap:5px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}.dot.green{background:#16a34a}.dot.yellow{background:#eab308}.dot.red{background:#dc2626}
+.trace-live{margin-top:8px;padding:11px 14px;border:1px solid #93c5fd;border-left:5px solid #2563eb;border-radius:9px;background:#eff6ff;font-size:13px;font-weight:700;color:#1e3a8a;min-height:42px}
+.advisor-card{position:absolute;width:126px;min-height:116px;transform:translate(-50%,-50%);z-index:4;border:2px solid #2563eb;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 7px 18px rgba(15,23,42,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 7px;pointer-events:none;transition:border-color .25s,box-shadow .25s}
+.advisor-card .avatar{width:54px;height:54px;border-radius:50%;background:#dbeafe;display:grid;place-items:center;overflow:hidden;border:2px solid #93c5fd}
+.advisor-card .advisor-name{font-size:11px;font-weight:800;color:#172554;margin-top:4px;white-space:nowrap}
+.advisor-card .advisor-state{font-size:9px;color:#475569;text-align:center;line-height:1.2;margin-top:2px}
+.advisor-card.receiving{border-color:#16a34a;box-shadow:0 0 0 5px rgba(34,197,94,.2),0 8px 22px rgba(15,23,42,.2)}
+.advisor-card.receiving-yellow{border-color:#eab308;box-shadow:0 0 0 5px rgba(234,179,8,.22),0 8px 22px rgba(15,23,42,.2)}
+.advisor-card.receiving-red{border-color:#dc2626;box-shadow:0 0 0 5px rgba(220,38,38,.2),0 8px 22px rgba(15,23,42,.2)}
+.advisor-card.warn{border-color:#eab308}.advisor-card.critical{border-color:#dc2626}.advisor-card.standby{border-style:dashed;border-color:#94a3b8;opacity:.82}.advisor-card .advisor-role{font-size:9px;font-weight:700;color:#1d4ed8;text-align:center;line-height:1.15;margin-top:2px;max-width:112px}
+.advisor-card .bubble{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;background:#2563eb;color:white;display:grid;place-items:center;font-size:13px;border:2px solid white}
+@media(max-width:700px){.scene{height:480px}.advisor-card{width:104px;min-height:100px}.advisor-card .avatar{width:45px;height:45px}.trace-key{font-size:11px}}
+
+
+/* Tablero de tasa de cierre con cuatro asesores */
+.advisor-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.advisor-card{position:relative;overflow:hidden;border:1px solid #d9e2f0;border-radius:16px;background:linear-gradient(155deg,#fff 0%,#f1f6ff 100%);padding:14px;box-shadow:0 8px 22px #17255412;min-height:270px;animation:advisorRise .7s ease-out both}
+.advisor-card:before{content:"";position:absolute;inset:auto -24px -45px auto;width:130px;height:130px;border-radius:50%;background:#dbeafe;opacity:.7}
+.advisor-head{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.advisor-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dbeafe,#bfdbfe);border:3px solid #fff;box-shadow:0 3px 12px #1e3a8a22}
+.advisor-avatar svg{width:54px;height:54px}
+.advisor-card h3{font-size:15px;margin:0 0 3px;color:#14213d}
+.advisor-role{font-size:11px;color:#52627b;line-height:1.3}
+.advisor-metric{position:relative;z-index:1;margin-top:14px;padding:10px;border-radius:11px;background:#fff;border:1px solid #e3eaf5}
+.advisor-metric strong{font-size:27px;display:block;line-height:1.15}
+.advisor-metric small{font-size:11px;color:#64748b}
+.advisor-bar{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;margin-top:9px}
+.advisor-bar span{display:block;height:100%;border-radius:20px;transform-origin:left;animation:advisorFill 2.2s ease-out both}
+.advisor-note{position:relative;z-index:1;font-size:11px;color:#52627b;margin-top:10px;line-height:1.4}
+.advisor-route{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 2px;color:#52627b;font-size:12px;flex-wrap:wrap}
+.advisor-route b{padding:7px 11px;border-radius:9px;background:#eaf1fb;color:#173b72}
+.advisor-route i{font-style:normal;color:#64748b;font-size:18px}
+.advisor-foot{font-size:11px;color:#64748b;margin-top:12px;padding:10px 12px;background:#f8fafc;border-left:3px solid #64748b;border-radius:7px}
+@keyframes advisorRise{from{opacity:.25;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes advisorFill{from{transform:scaleX(.03)}to{transform:scaleX(1)}}
+@media(max-width:900px){.advisor-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.advisor-board{grid-template-columns:1fr}.advisor-card{min-height:0}}
+
+
+/* Menú lateral derecho */
+@media(min-width:901px){
+  body{padding-right:230px}
+  .nav{position:fixed;top:0;right:0;bottom:0;width:216px;flex-direction:column;flex-wrap:nowrap;gap:6px;padding:14px 12px;background:#fff;border-left:1px solid var(--line);overflow-y:auto;z-index:20;box-shadow:-2px 0 10px rgba(15,23,42,.05)}
+  .nav::before{content:"Menú";font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;padding:0 4px 4px}
+  .nav a{border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.25;border-color:transparent;background:transparent}
+  .nav a:hover{background:#f1f5f9}
+  .nav a.act{background:var(--azul);color:#fff;border-color:var(--azul)}
+}
+html{scroll-behavior:smooth}
+
+.hero .leyenda{gap:6px}.hero .leyenda .chip{font-size:12px;padding:3px 9px;font-weight:600;opacity:.92}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<img class="logo" alt="Carsystem Centro de Inteligencia" src="data:image/png;base64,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">
+<div class="tx">
+  <h1>Carsystem</h1>
+</div>
+</header>
+<nav class="nav">
+  <a href="#transito-sec">Trazabilidad</a>
+  <a href="#alarmas">Alarmas multientrada</a>
+  <a href="#flujo">1 · Flujo y balanceo</a>
+  <a href="#diagnostico">2 · Diagnóstico</a>
+  <a href="#cierre">3 · Cierre por respuesta</a>
+  <a href="#incidentes">4 · Incidentes</a>
+  <a href="#tecnologia">5 · Tecnología y ciberseguridad</a>
+  <a href="#normas">6 · Normas</a>
+  <a href="#marketing">7 · Marketing</a>
+  <a href="#arquitectura">8 · Arquitectura y experiencia</a>
+  <a href="#plan">9 · Plan e indicadores</a>
+  <a href="#conclusiones">10 · Disciplinas y conclusiones</a>
+  <a href="#vivo">11 · Correcciones</a>
+  <a href="#revops">12 · RevOps y B2B</a>
+</nav>
+<!-- Tránsito: trazabilidad por red de entrada -->
+<section class="card" id="transito-sec">
+&#x20;&#x20;<div class="sec">Trazabilidad por red de entrada</div>
+&#x20;&#x20;<h2>Qué tan bien se sabe por dónde entró la venta o la compra</h2>
+&#x20;&#x20;<p class="muted">Cada carril es una red de entrada. Verde: origen registrado en 90 % o más de los casos. Amarillo: entre 70 % y 89 %. Rojo: menos de 70 %.</p>
+&#x20;&#x20;<div class="transito" id="transito"></div>
+&#x20;&#x20;<p class="trans-total" id="transTotal"></p>
+</section>
+<!-- 1. Flujo 3D y balanceo funcional -->
+<section class="card" id="flujo">
+&#x20;&#x20;<h2>1 · Flujo 3D: peticiones, balanceador y escalado</h2>
+&#x20;&#x20;<p class="muted">Las peticiones llegan desde los clientes y el balanceador las distribuye entre hasta cuatro asesores según la carga. Asesor 1: ventas y cotizaciones; Asesor 2: atención y diagnóstico; Asesor 3: redes y nuevos contactos; Asesor 4: seguimiento y posventa. La asignación automática de esta simulación se hace por carga (Round Robin o menor número de conexiones), no por especialidad. Si la carga supera el 75 % durante 3 segundos, se activa otro asesor; si baja del 30 % durante 6 segundos, se reduce el grupo. Los cuatro perfiles permanecen visibles para mostrar quién está activo y quién espera.</p>
+&#x20;&#x20;<p class="muted" style="margin-top:4px">Cada petición entra por una red real (WhatsApp, Instagram, teléfono, mostrador, Facebook o correo). El color de la esfera es su trazabilidad: <b style="color:#15803d">verde</b> si esa red registra el origen en el 90&nbsp;% o más de los casos, <b style="color:#e0a800">amarillo</b> si lo registra entre el 70&nbsp;% y el 89&nbsp;%.</p>
+&#x20;&#x20;<p class="muted" style="margin-top:6px"><b>Por qué importa al negocio:</b> WhatsApp concentra 97 de 204 interacciones y una campaña puede multiplicarlas en pocas horas. Si el sistema no escala o un nodo cae, se pierden cotizaciones, y el 73 % de cierre depende de responder en 2 h o menos. Esto es un modelo didáctico: para el piloto bastan servicios gestionados (SaaS) dentro del presupuesto, sin infraestructura propia.</p>
+&#x20;&#x20;<div class="trace-key"><span><i class="dot green"></i> Verde: origen ≥ 90 %</span><span><i class="dot yellow"></i> Amarillo: 70–89 %</span><span><i class="dot red"></i> Rojo: &lt; 70 %</span><b>4 asesores visibles: ventas · diagnóstico · redes · posventa</b></div>
+  <div class="scene" id="scene1"><div class="msg" id="msg1">Cargando escena 3D…</div></div>
+  <div class="trace-live" id="traceLive" aria-live="polite">Esperando peticiones: cada mensaje mostrará su canal, color y asesor asignado.</div>
+&#x20;&#x20;<div class="mgrid" id="canalCounts"></div>
+<canvas id="hist" height="170" style="width:100%;height:170px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff"></canvas>
+<p class="muted" id="capTxt" style="margin-top:6px"></p>
+&#x20;&#x20;<div class="controls">
+&#x20;&#x20;&#x20;&#x20;<label>Tráfico
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<select id="rate">
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<option value="bajo">Bajo</option>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<option value="medio" selected>Medio</option>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<option value="alto">Alto</option>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</select>
+&#x20;&#x20;&#x20;&#x20;</label>
+&#x20;&#x20;&#x20;&#x20;<label>Algoritmo
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<select id="algo">
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<option value="rr" selected>Round Robin</option>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<option value="lc">Least Connections</option>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</select>
+&#x20;&#x20;&#x20;&#x20;</label>
+&#x20;&#x20;&#x20;&#x20;<button id="toggle">Pausar</button>
+&#x20;&#x20;&#x20;&#x20;<button id="snd" class="s">Sonido: activado</button>
+&#x20;&#x20;</div>
+&#x20;&#x20;<div class="nodebtns" id="nodebtns"></div>
+&#x20;&#x20;<div class="alarms">
+&#x20;&#x20;&#x20;&#x20;<div class="al" id="alUp"><b>Escalado hacia arriba</b><span id="alUpS">Carga promedio mayor al 75 %</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="al" id="alDown"><b>Escalado hacia abajo</b><span id="alDownS">Carga promedio menor al 30 %</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="al" id="alLim"><b>Nodos activos</b><span id="alLimS">1 de 4 (mín 1, máx 4)</span></div>
+&#x20;&#x20;</div>
+&#x20;&#x20;<div class="grid4" style="margin-top:12px">
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span>Peticiones</span><span class="v" id="kTot">0</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span>Rechazadas</span><span class="v" id="kRej">0</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span>Reasignadas</span><span class="v" id="kRea">0</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span>Carga promedio</span><span class="v" id="kLoad">0 %</span></div>
+&#x20;&#x20;</div>
+&#x20;&#x20;<div class="log" id="log" role="log" aria-live="polite"></div>
+&#x20;&#x20;<p class="muted" style="margin-top:8px"><b>Caer nodo:</b> el health check lo detecta a los 2 segundos, lo retira del pool y reasigna sus peticiones. <b>Recuperar</b> lo devuelve.</p>
+<p class="muted" style="margin-top:6px"><b>Sonidos:</b> cada red tiene su propia voz: <b>WhatsApp</b> agudo suave · <b>Teléfono</b> timbre cuadrado medio · <b>Instagram</b> muy agudo · <b>Mostrador</b> grave áspero · <b>Facebook</b> medio-agudo suave · <b>Correo</b> medio triangular. Al <b>entrar</b> suena la voz de la red; al <b>salir</b> suena la misma voz una octava más grave. El nodo se distingue por el lado del estéreo (Nodo 1 izquierda … Nodo 4 derecha) · 3 notas que <b>suben</b> = escala hacia arriba (se agrega nodo) · 3 notas que <b>bajan</b> = escala hacia abajo (se retira nodo) · 3 pitidos graves y secos = el health check sacó un nodo caído · tono largo y áspero = carga alta con el grupo ya en el máximo (4) · 2 notas suaves = nodo recuperado. El navegador exige un clic en la página para habilitar el audio.</p>
+</section>
+<!-- Gestión de alarmas sonoras multientrada -->
+<section class="card" id="alarmas">
+  <div class="sec">Identificación y trazabilidad de eventos</div>
+  <h2>Alarmas sonoras multientrada</h2>
+  <p class="muted">Cada canal tiene una firma sonora propia. Selecciona la prioridad y activa una alarma para probarla. Si varias entradas se activan juntas, se reproducen en una cola priorizada: crítica, advertencia e informativa. Los sonidos no se mezclan.</p>
+  <div class="leyenda">
+    <span class="chip v">Verde · Informativa</span>
+    <span class="chip y">Amarillo · Advertencia</span>
+    <span class="chip r">Rojo · Crítica</span>
+  </div>
+  <div class="alarm-toolbar">
+    <button type="button" id="alarmAll" class="alarm-test">Probar las 6 entradas</button>
+    <button type="button" id="alarmStopAll" class="r">Silenciar todas</button>
+    <span class="muted" id="alarmQueueCount" aria-live="polite">Cola: 0 · Activas: 0</span>
+  </div>
+  <div class="alarm-current" aria-live="polite">
+    <strong>Reproducción:</strong> <span id="alarmNow">Sin alarmas en reproducción</span>
+    <div class="muted" id="alarmNext" style="margin-top:3px">La cola está vacía.</div>
+  </div>
+  <div class="alarm-panel" id="alarmEntries"></div>
+  <h3 class="sub">Historial de alarmas</h3>
+  <p class="muted">Se registra fecha, hora, entrada, prioridad, evento y estado de atención durante esta sesión de la página.</p>
+  <div class="alarm-table-wrap">
+    <table class="alarm-table">
+      <thead><tr><th>Fecha y hora</th><th>Entrada</th><th>Prioridad</th><th>Evento</th><th>Estado</th></tr></thead>
+      <tbody id="alarmHistory"><tr><td colspan="5">Todavía no se han generado alarmas.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<!-- 2. Diagnóstico -->
+<section class="card" id="diagnostico">
+&#x20;&#x20;<h2>2 · Diagnóstico con evidencias</h2>
+&#x20;&#x20;<div class="grid2">
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">COT-01</span><span class="v">44 ventas · 27,5 M COP</span>Las ventas registradas coinciden con las cotizaciones ganadas.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">COT-01</span><span class="v">9 h en pérdidas</span>Mediana de respuesta en cotizaciones perdidas. En ganadas: 1,2 h.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">INT-01</span><span class="v">76 interacciones</span>De clientes recurrentes (37 % de las 204); 72 son de talleres. 10 de 12 clientes compraron más de una vez.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INV-01</span><span class="v">−8,4 M COP</span>Stock registrado (23,8 M) frente a físico (15,4 M).</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">VTA-01</span><span class="v">6,5 → 13,2 M</span>Ventas de julio a septiembre: septiembre duplica a julio. Motor y Eléctrico suman 66 %; frenos solo 5 %.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INV-02</span><span class="v">4 en o bajo mínimo</span>Pastillas, filtro de aceite y batería 12V bajo el mínimo; filtro de aire justo en el mínimo (15). La hoja marca 284 unidades y el conteo del 30 sep encontró 127.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INT-01</span><span class="v">124 de 204</span>Interacciones sin campaña. No se sabe qué pauta genera conversación.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">MKT-02</span><span class="v">6,0 %</span>Interacción de Instagram orgánico (1.081 interacciones ÷ 17.879 de alcance): la audiencia responde.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">MKT-01</span><span class="v">0,09 ×</span>Pauta de frenos: 650.000 COP invertidos, 59.000 COP vendidos.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">MKT-01</span><span class="v">1,81 ×</span>Pauta de baterías: 850.000 COP invertidos, 1.539.000 COP vendidos.</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">CLI-01</span><span class="v">4 de 12</span>Autorización de datos "no registrada". No significa que la negaron.</div>
+&#x20;&#x20;</div>
+</section>
+<!-- 3. Tasa de cierre por tiempo de respuesta: vista con cuatro asesores -->
+<section class="card" id="cierre">
+  <h2>3 · Tasa de cierre por tiempo de respuesta (3D)</h2>
+  <p class="muted">96 cotizaciones (COT-01). Se muestran cuatro puestos de asesoría, cada uno asociado visualmente a un tramo de respuesta para comparar la tasa de cierre. La respuesta más rápida presenta el mayor cierre observado.</p>
+  <div class="advisor-route" aria-label="Flujo de atención">
+    <b>Solicitud recibida</b><i>→</i><b>Balanceador</b><i>→</i><b>4 asesores</b><i>→</i><b>Cotización y cierre</b>
+  </div>
+  <div class="advisor-board" id="advisorBoard">
+    <article class="advisor-card" style="animation-delay:0s">
+      <div class="advisor-head"><div class="advisor-avatar"><svg viewBox="0 0 64 64"><path d="M12 57c1-13 9-20 20-20s19 7 20 20" fill="#2563eb"/><circle cx="32" cy="23" r="14" fill="#d9a27f"/><path d="M18 22c0-14 8-19 16-19 10 0 16 8 14 21-4-2-7-7-8-11-5 6-13 9-22 9z" fill="#243247"/><path d="M22 26q4 3 8 0m5 0q4 3 8 0" stroke="#243247" stroke-width="1.5" fill="none"/><path d="M27 33q5 4 10 0" stroke="#8b4d43" stroke-width="1.5" fill="none"/></svg></div><div><h3>Asesor 1</h3><div class="advisor-role">Atención prioritaria<br>Respuesta rápida</div></div></div>
+      <div class="advisor-metric"><strong style="color:#16834a">73 %</strong><small>Tasa de cierre · respuesta ≤ 2 h</small><div class="advisor-bar"><span style="width:73%;background:#16a34a"></span></div></div>
+      <div class="advisor-note">Mayor cierre observado. Priorizar recepción y envío oportuno de cotizaciones.</div>
+    </article>
+    <article class="advisor-card" style="animation-delay:.18s">
+      <div class="advisor-head"><div class="advisor-avatar"><svg viewBox="0 0 64 64"><path d="M12 57c1-13 9-20 20-20s19 7 20 20" fill="#0f766e"/><circle cx="32" cy="23" r="14" fill="#c98e6d"/><path d="M18 24C15 8 25 4 34 4c11 0 15 9 12 21-5-2-8-6-10-11-4 5-10 8-18 10z" fill="#293548"/><circle cx="27" cy="25" r="1.2" fill="#243247"/><circle cx="38" cy="25" r="1.2" fill="#243247"/><path d="M27 33q5 3 10 0" stroke="#854c42" stroke-width="1.5" fill="none"/></svg></div><div><h3>Asesor 2</h3><div class="advisor-role">Gestión de cotizaciones<br>Seguimiento cercano</div></div></div>
+      <div class="advisor-metric"><strong style="color:#b77908">57 %</strong><small>Tasa de cierre · respuesta 2–4 h</small><div class="advisor-bar"><span style="width:57%;background:#e0a800"></span></div></div>
+      <div class="advisor-note">El cierre baja frente al primer tramo. Reducir esperas y mantener informado al cliente.</div>
+    </article>
+    <article class="advisor-card" style="animation-delay:.36s">
+      <div class="advisor-head"><div class="advisor-avatar"><svg viewBox="0 0 64 64"><path d="M12 57c1-13 9-20 20-20s19 7 20 20" fill="#7c3aed"/><circle cx="32" cy="23" r="14" fill="#e0b18e"/><path d="M18 23C16 8 26 4 34 4c10 0 15 8 12 20-6-1-10-5-12-11-4 6-9 9-16 10z" fill="#513a32"/><circle cx="27" cy="25" r="1.2" fill="#243247"/><circle cx="38" cy="25" r="1.2" fill="#243247"/><path d="M27 33q5 3 10 0" stroke="#985b4b" stroke-width="1.5" fill="none"/></svg></div><div><h3>Asesor 3</h3><div class="advisor-role">Casos en espera<br>Respuesta intermedia</div></div></div>
+      <div class="advisor-metric"><strong style="color:#c2410c">30 %</strong><small>Tasa de cierre · respuesta 4–8 h</small><div class="advisor-bar"><span style="width:30%;background:#ea580c"></span></div></div>
+      <div class="advisor-note">La demora coincide con una caída importante del cierre. Revisar carga y alertas pendientes.</div>
+    </article>
+    <article class="advisor-card" style="animation-delay:.54s">
+      <div class="advisor-head"><div class="advisor-avatar"><svg viewBox="0 0 64 64"><path d="M12 57c1-13 9-20 20-20s19 7 20 20" fill="#475569"/><circle cx="32" cy="23" r="14" fill="#9d694e"/><path d="M18 23C17 9 25 4 34 4c10 0 15 8 12 20-6-1-10-5-12-11-4 6-9 9-16 10z" fill="#1e293b"/><circle cx="27" cy="25" r="1.2" fill="#172033"/><circle cx="38" cy="25" r="1.2" fill="#172033"/><path d="M27 34q5-2 10 0" stroke="#6b3d35" stroke-width="1.5" fill="none"/></svg></div><div><h3>Asesor 4</h3><div class="advisor-role">Casos atrasados<br>Recuperación de clientes</div></div></div>
+      <div class="advisor-metric"><strong style="color:#c62828">16 %</strong><small>Tasa de cierre · respuesta 8–24 h</small><div class="advisor-bar"><span style="width:16%;background:#dc2626"></span></div></div>
+      <div class="advisor-note">Tramo de menor cierre. Activar seguimiento prioritario para recuperar solicitudes pendientes.</div>
+    </article>
+  </div>
+  <div class="advisor-foot"><b>Nota metodológica:</b> los porcentajes son tasas globales por tiempo de respuesta de las 96 cotizaciones; no representan resultados individuales ni productividad real de cada asesor. Los cuatro asesores son una representación visual del proceso. En el expediente real (INT-01) el equipo comercial registra 3 asesores: 43 %, 28 % y 20 % de los 198 contactos entrantes, 2 % la coordinadora y 8 % (16 contactos) sin asesor registrado.</div>
+</section>
+<!-- 4. Incidentes -->
+<section class="card" id="incidentes">
+&#x20;&#x20;<h2>4 · Incidentes del trimestre</h2>
+&#x20;&#x20;<div class="grid3">
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INC-01 · 18 jul</span><b>Corte de internet, 5 h</b><span class="muted">Cotizaciones en papel; parte no se pasó a la hoja.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INC-02 · 14 ago</span><b>Sobrescritura de inventario</b><span class="muted">Dos personas editaron a la vez; hubo que restaurar.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INC-03 · 29 ago</span><b>Celular de mostrador</b><span class="muted">Dos días sin equipo; se atendió desde celulares personales.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INC-04 · 11 sep</span><b>Correo sospechoso</b><span class="muted">Pidió cambiar la cuenta bancaria de un proveedor. No se pagó.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">INC-05 · 20 sep</span><b>PC de bodega</b><span class="muted">Tres días sin actualizar el inventario.</span></div>
+&#x20;&#x20;</div>
+
+  <h3 class="sub">Del incidente al control</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Incidente</th><th>Causa raíz</th><th>Control que lo evita</th><th>Responsable</th></tr></thead>
+    <tbody>
+      <tr><td>INC-01 · corte de internet 5 h</td><td>Sin plan sin conexión</td><td>Control 6: formato de cotización en plantilla offline y datos móviles de respaldo; digitar en la hoja en menos de 24 h</td><td>Mostrador</td></tr>
+      <tr><td>INC-02 · sobrescritura de inventario</td><td>Edición simultánea sin control de versiones ni roles</td><td>Control 4: un solo responsable de stock, historial de cambios y copias automáticas (hoy la última copia manual fue el 14 ago)</td><td>Bodega</td></tr>
+      <tr><td>INC-03 · celular de mostrador</td><td>Un solo equipo y cuentas personales</td><td>Control 1: celular y cuenta empresarial con WhatsApp Business, más equipo de reemplazo</td><td>Gerencia</td></tr>
+      <tr><td>INC-04 · correo sospechoso (cambio de cuenta bancaria)</td><td>Sin verificación de cambios de pago</td><td>Control 5: confirmar todo cambio de datos bancarios por un segundo canal (llamada a número conocido) y doble aprobación; capacitación breve contra phishing</td><td>Administración</td></tr>
+      <tr><td>INC-05 · PC de bodega 3 días sin actualizar inventario</td><td>Equipo sin soporte ni actualizaciones</td><td>Control 7: mantenimiento y actualizaciones, backup y equipo alterno</td><td>Bodega</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<!-- 5. Tecnología y Ciberseguridad -->
+<section class="card" id="tecnologia">
+  <h2>5 · Tecnología y Ciberseguridad</h2>
+  <p class="muted">Estado actual del uso de tecnología y de la protección de la información en Carsystem (caso ficticio). Se explica de forma explícita qué está protegido, qué está expuesto y qué se propone hacer.</p>
+
+  <h3 style="margin-top:14px">5.1 ¿Qué está protegido hoy y qué está expuesto?</h3>
+  <div class="grid2" style="margin-top:8px">
+    <div class="box a">
+      <b>Protegido (parcialmente)</b>
+      <span class="muted">• Facturación electrónica (DIAN)<br>
+      • Copias automáticas del proveedor del software contable<br>
+      • Perfil de Google del negocio (en la cuenta del gerente, TEC-01)</span>
+    </div>
+    <div class="box r">
+      <b>Expuesto / en riesgo</b>
+      <span class="muted">• Hojas de cotización e inventario en cuentas personales, con edición para todo el equipo (TEC-01, TEC-03)<br>
+      • Una sola cuenta de WhatsApp Business en un celular compartido, sin respaldo de chats<br>
+      • Contraseñas de redes compartidas por WhatsApp; sin verificación en dos pasos en correo ni redes<br>
+      • 142 contactos de talleres en el celular personal de un asesor<br>
+      • 2 de 4 PC sin soporte del fabricante y antivirus gratuito; sin UPS ni respaldo de conexión<br>
+      • Última copia manual el 14 ago: 47 días sin copia hasta el 30 sep; chats y PDF sin copia<br>
+      • Autorizaciones de datos sin registro sistemático</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top:16px">5.2 Riesgos principales (explícitos)</h3>
+  <div class="grid3" style="margin-top:8px">
+    <div class="box r">
+      <b>1. Pérdida o filtración de datos</b>
+      <span class="muted">Datos de clientes y cotizaciones viven en cuentas personales y celulares compartidos. Si se pierde el celular o se comparte la cuenta, se pierde el control.</span>
+    </div>
+    <div class="box r">
+      <b>2. Incumplimiento de Ley 1581</b>
+      <span class="muted">No existe prueba de autorización previa, expresa e informada. “No registrada” no es lo mismo que “autorizada”. Esto genera riesgo de sanción.</span>
+    </div>
+    <div class="box r">
+      <b>3. Integridad del inventario</b>
+      <span class="muted">Procesos manuales + PC sin control = sobrescrituras, descuadres (−8,4 M) y falta de trazabilidad de quién modificó qué.</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top:16px">5.3 Propuesta de fortalecimiento (realista para el piloto)</h3>
+  <div class="grid2" style="margin-top:8px">
+    <div class="box a">
+      <span class="code">Control 1</span>
+      <b>Centralizar en cuentas empresariales</b>
+      <span class="muted">Pasar cotizaciones, inventario y WhatsApp Business a cuentas de la empresa (no personales). Definir dueño y responsables.</span>
+    </div>
+    <div class="box a">
+      <span class="code">Control 2</span>
+      <b>Registro obligatorio de autorización</b>
+      <span class="muted">Toda interacción que use datos personales debe dejar constancia de la autorización (fecha, medio y prueba). Cumple Ley 1581.</span>
+    </div>
+    <div class="box a">
+      <span class="code">Control 3</span>
+      <b>Control de acceso básico + MFA</b>
+      <span class="muted">Usuario y contraseña propios + autenticación en dos pasos en las herramientas críticas (correo, WhatsApp Business y hojas centralizadas).</span>
+    </div>
+    <div class="box a">
+      <span class="code">Control 4</span>
+      <b>Copias de seguridad y separación de roles</b>
+      <span class="muted">Backup periódico de inventario y cotizaciones. Separar quien cotiza de quien modifica stock mínimo y quien autoriza descuentos.</span>
+    </div>
+    <div class="box a"><span class="code">Control 5</span><b>Verificación de cambios de pago</b><span class="muted">Todo cambio de cuenta bancaria o dato de proveedor se confirma por un segundo canal y requiere dos aprobaciones. Responde a INC-04.</span></div>
+    <div class="box a"><span class="code">Control 6</span><b>Continuidad sin internet</b><span class="muted">Plantilla de cotización offline, datos móviles de respaldo y plazo de 24 h para pasar lo manual a la hoja. Responde a INC-01.</span></div>
+    <div class="box a"><span class="code">Control 7</span><b>Equipos con soporte</b><span class="muted">2 de 4 PC hoy sin soporte del fabricante (mostrador 2 y bodega): actualizar o reemplazar, antivirus con licencia y equipo alterno. Responde a INC-05 y INC-03.</span></div>
+    <div class="box a"><span class="code">Control 8</span><b>Cuentas y datos de la empresa</b><span class="muted">Verificación en dos pasos en correo y redes, contraseñas en gestor y no por WhatsApp, un buzón por persona, y la lista de 142 contactos de talleres en una cuenta de la empresa.</span></div>
+    <div class="box a"><span class="code">Control 9</span><b>Copias y continuidad</b><span class="muted">Copias automáticas de cotizaciones, inventario, PDF y chats; UPS para el mostrador, Wi-Fi separada para clientes y datos móviles de respaldo.</span></div>
+  </div>
+
+  <h3 class="sub">5.3b Matriz de riesgo (probabilidad × impacto, valoración cualitativa del piloto)</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Riesgo</th><th>Probabilidad</th><th>Impacto</th><th>Nivel</th><th>Control</th></tr></thead>
+    <tbody>
+      <tr><td>Fraude por correo (INC-04 se repite)</td><td>Media</td><td>Alto</td><td><span class="pill r">Alto</span></td><td>5</td></tr>
+      <tr><td>Datos de clientes sin autorización demostrable</td><td>Alta</td><td>Alto</td><td><span class="pill r">Alto</span></td><td>2</td></tr>
+      <tr><td>Descuadre y pérdida de inventario</td><td>Alta</td><td>Medio</td><td><span class="pill r">Alto</span></td><td>4, 7, 9</td></tr>
+      <tr><td>Acceso indebido por cuentas compartidas</td><td>Media</td><td>Alto</td><td><span class="pill o">Medio-alto</span></td><td>1, 3, 8</td></tr>
+      <tr><td>Caída de internet o de equipos</td><td>Media</td><td>Medio</td><td><span class="pill y">Medio</span></td><td>6, 7, 9</td></tr>
+      <tr><td>Personal no adopta los controles</td><td>Media</td><td>Medio</td><td><span class="pill y">Medio</span></td><td>Capacitación y responsable por control</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:16px">5.4 Modelo de responsabilidad compartida (Cloud)</h3>
+  <p class="muted">Cuando se usan herramientas en la nube (SaaS), la seguridad se divide:</p>
+  <div class="grid2" style="margin-top:8px">
+    <div class="box a">
+      <b>Responsabilidad del proveedor (SaaS)</b>
+      <span class="muted">• Seguridad física de los servidores<br>
+      • Disponibilidad de la plataforma<br>
+      • Parches del sistema base<br>
+      • Cifrado en tránsito y en reposo (según el servicio)</span>
+    </div>
+    <div class="box r">
+      <b>Responsabilidad de Carsystem</b>
+      <span class="muted">• Quién tiene acceso (cuentas y permisos)<br>
+      • Uso de autenticación fuerte (MFA)<br>
+      • Clasificación y manejo de datos de clientes<br>
+      • Registro de autorizaciones (Ley 1581)<br>
+      • Capacitación del personal</span>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:8px"><b>Concepto SC-900:</b> en la nube la seguridad es compartida. El proveedor protege la infraestructura; la empresa protege el acceso y el uso de los datos.</p>
+</section>
+<br>
+
+<!-- 6. Normas y cumplimiento -->
+<section class="card" id="normas">
+  <h2>6 · Normas y cumplimiento</h2>
+  <p class="muted">Marcos que aplican al caso Carsystem. Se distingue con claridad lo obligatorio de lo recomendado.</p>
+
+  <div class="tw"><table style="margin-top:10px">
+    <thead>
+      <tr><th>Norma / Marco</th><th>Qué exige (explicado de forma clara)</th><th>Estado actual</th><th>Acción en el piloto</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Ley 1581 de 2012 + Decreto 1377</b></td>
+        <td>Autorización previa, expresa e informada del titular de los datos, y poder demostrarla.</td>
+        <td><span class="pill r">Brecha</span></td>
+        <td>Implementar registro de autorización en cada canal.</td>
+      </tr>
+      <tr>
+        <td><b>Ley 1273 de 2009</b></td>
+        <td>Protege contra delitos informáticos (acceso indebido, daño a sistemas, hurto de información).</td>
+        <td><span class="pill r">Riesgo</span></td>
+        <td>Control de acceso y evitar cuentas compartidas.</td>
+      </tr>
+      <tr>
+        <td><b>Ley 527 de 1999</b></td>
+        <td>Reconoce validez jurídica a los mensajes de datos (WhatsApp, correo, etc.).</td>
+        <td><span class="pill a">Aplica</span></td>
+        <td>Mantener trazabilidad de las conversaciones comerciales.</td>
+      </tr>
+      <tr>
+        <td><b>Facturación electrónica (DIAN)</b></td>
+        <td>Emisión de factura electrónica válida.</td>
+        <td><span class="pill a">En uso</span></td>
+        <td>Continuar y asegurar respaldo.</td>
+      </tr>
+      <tr>
+        <td><b>ISO/IEC 27001 (referencia)</b></td>
+        <td>Buenas prácticas de seguridad de la información (no es obligatoria).</td>
+        <td><span class="pill r">Brechas</span></td>
+        <td>Usar como guía de controles mínimos (acceso, backup, roles).</td>
+      </tr>
+      <tr>
+        <td><b>SC-900 (conceptos)</b></td>
+        <td>Seguridad, cumplimiento y responsabilidad compartida en la nube.</td>
+        <td><span class="pill n">Concepto</span></td>
+        <td>Aplicar el modelo: proveedor protege la nube, Carsystem protege lo que pone en la nube.</td>
+      </tr>
+      <tr><td><b>Ley 1480 de 2011 (Estatuto del Consumidor)</b></td><td>Garantía legal, información veraz y atención de reclamos.</td><td><span class="pill y">Parcial</span></td><td>2 de 10 PQR siguen abiertas y PQR-08 no tiene responsable. Asignar responsable y plazo a cada PQR; informar el costo de domicilio antes de cotizar.</td></tr>
+      <tr><td><b>Política de tratamiento y registro de bases de datos (SIC)</b></td><td>Política de tratamiento publicada y, si aplica por tamaño, registro de bases de datos ante la SIC.</td><td><span class="pill y">Verificar</span></td><td>Redactar la política y confirmar con asesoría legal si Carsystem debe registrar sus bases.</td></tr>
+      <tr><td><b>Ley 2300 de 2023 (contacto al consumidor)</b></td><td>Limita horarios y canales de contacto comercial y cobranza, y permite al cliente pedir que no lo contacten.</td><td><span class="pill y">Verificar</span></td><td>Enviar campañas solo en horarios permitidos y ofrecer opción de baja. Confirmar el alcance con asesoría legal.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box a" style="margin-top:14px">
+    <b>Mensaje clave para la defensa</b>
+    <span class="muted">No se propone certificar ISO 27001 en 90 días. Se proponen controles concretos, medibles y de bajo costo que reducen el riesgo real (pérdida de datos, incumplimiento de Ley 1581 y falta de trazabilidad) y preparan a Carsystem para crecer con más orden y confianza.</span>
+  </div>
+</section>
+<br>
+
+<!-- 7. Marketing -->
+<section class="card" id="marketing">
+  <h2>7 · Marketing: cómo traer al taller y cómo hacerlo volver</h2>
+  <p class="muted">Dos preguntas guían esta sección: ¿qué canal trae clientes que sí compran? ¿Qué hace que vuelvan? Todas las cifras se recalcularon con las 9 bases del expediente (interacciones, cotizaciones, ventas, campañas, publicaciones, clientes, PQR e inventario). Las muestras por origen son pequeñas (6 a 8 cotizaciones): son una señal, no una prueba.</p>
+
+  <h3 class="sub">7.1 Traer: qué origen termina en venta</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Origen</th><th>Cotizaciones → ventas</th><th>Lectura</th><th>Decisión del piloto</th></tr></thead>
+    <tbody>
+      <tr><td><b>Seguimiento saliente</b></td><td>6 de 6 ganadas</td><td>Las 6 cotizaciones que recibieron un mensaje saliente de Carsystem terminaron en venta. No es un origen sino un seguimiento; no se sabe si causó el cierre.</td><td>Hacer seguimiento saliente a toda cotización abierta (hoy es ocasional) y medir si sube el cierre.</td></tr>
+      <tr><td><b>Difusión WhatsApp a talleres</b> (CMP-03, 0 COP)</td><td>6 → 4 (67 %)</td><td>Alcance de solo 142 y 2,86 M COP en ventas: la campaña de mayor retorno. Hoy se envía a mano desde el número personal de un asesor.</td><td>Pasarla a una lista oficial de WhatsApp Business, con autorización registrada, y repetirla cada 2 semanas.</td></tr>
+      <tr><td><b>Referidos</b></td><td>8 → 4 (50 %)</td><td>Ya ocurren sin incentivo.</td><td>Beneficio en el siguiente pedido para el taller que refiere (sujeto a margen).</td></tr>
+      <tr><td><b>Perfil de Google</b> (CMP-04, 0 COP)</td><td>8 → 2 (25 %)</td><td>Trae volumen (6.840 de alcance, 22 contactos) y tiene 4,1 ★ con 63 reseñas, pero cierra poco. El botón "Sitio web" abre WhatsApp, sin catálogo ni horarios especiales.</td><td>Completar horarios y catálogo, responder en menos de 2 h y pedir reseña a cada cliente atendido.</td></tr>
+      <tr><td><b>Pauta en Instagram</b> (CMP-01 y 02)</td><td>8 → 3 (38 %)</td><td>Baterías 1,81× (1,54 M de 850 mil); frenos 0,09× (59 mil de 650 mil). Frenos pesa 5 % de las ventas y Eléctrico 33 %.</td><td>Escalar baterías de forma gradual. Pausar frenos hasta revisar oferta y stock: las pastillas tienen 12 unidades físicas frente a un mínimo de 15 (la hoja dice 28). Regla propuesta: una campaña que no llegue a 1,0× en dos semanas se detiene.</td></tr>
+      <tr><td><b>Publicación orgánica en Instagram</b> (CMP-05)</td><td>5 → 2 (40 %)</td><td>6,0 % de interacción, el mejor de las redes.</td><td>Mantener contenido educativo y de producto.</td></tr>
+      <tr><td><b>Facebook</b></td><td>0 cotizaciones</td><td>Facebook: 1.120 seguidores, poco activo y sin respuesta automática; 10 interacciones sin ninguna cotización.</td><td>Respuesta automática en Facebook y sin inversión nueva; revisar al cierre del piloto.</td></tr>
+      <tr><td><b>Catálogo de WhatsApp Business</b></td><td>9 de 12 referencias</td><td>Creado en 2023 y sin actualizar. No existe sitio web ni catálogo público con precios y compatibilidades.</td><td>Completar las 12 referencias con precio y compatibilidad y revisarlo cada mes.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin-top:6px">Solo 11 de las 44 ventas (6,2 M de 27,5 M COP) se pueden atribuir a una campaña, porque el origen no se registra en el resto. Por eso el primer paso es la etiqueta de origen en WhatsApp, que concentra 97 de 204 interacciones.</p>
+  <div class="box r" style="margin-top:10px"><b>El problema mayor no es traer, es responder y dar seguimiento</b><span class="muted">De 52 cotizaciones perdidas, 17 fueron por respuesta tardía (10) o falta de seguimiento (7); 13 por precio, 10 por compra a un competidor, 7 por falta de disponibilidad y 5 sin motivo registrado. La mitad de las interacciones (101 de 204) tuvo primera respuesta en más de 2 h. Con el horario real (lunes a viernes 7:30–18:00, sábados 7:30–13:00, domingo cerrado), 66 de 198 contactos entrantes (33 %) llegan fuera de horario y se responden con una mediana de 6,5 h frente a 72 min dentro de horario. Además, 16 contactos no tienen asesor registrado. Instagram responde con mediana de 7,8 h y cierra 2 de 6. PQR-09 es un cliente que escribió un sábado tras el cierre y compró a otro proveedor.</span></div>
+
+  <h3 class="sub">7.2 Volver: retención y recompra</h3>
+  <p class="muted">La base tiene 12 clientes: 6 talleres (26 ventas, 16,4 M) y 6 particulares (18 ventas, 11,2 M). 10 de 12 compraron más de una vez en el trimestre y el intervalo entre compras tiene una mediana de 15 días (media de 17,7).</p>
+  <div class="grid3" style="margin-top:6px">
+    <div class="box a"><span class="code">Recordar</span><b>Reposición a los ~15 días</b><span class="muted">Mensaje por WhatsApp cuando se cumple el ciclo habitual de cada cliente. Ese ciclo varía de 7 días (C007) a 56 días (C010), así que se calcula por cliente.</span></div>
+    <div class="box a"><span class="code">Segmentar</span><b>Talleres y particulares</b><span class="muted">72 de las 76 interacciones recurrentes son de talleres: lista de difusión de precios por volumen para ellos, y recordatorios más simples para particulares.</span></div>
+    <div class="box a"><span class="code">Posventa</span><b>Seguimiento a los 3 días</b><span class="muted">De 10 PQR, 2 siguen abiertas (PQR-07 y PQR-08, esta sin responsable). Cerrarlas y preguntar "¿llegó bien?" antes de que el cliente se queje.</span></div>
+    <div class="box a"><span class="code">Fidelizar</span><b>Beneficio por volumen</b><span class="muted">La difusión de descuentos por volumen a talleres (CMP-03) ya funcionó. Formalizarla como condición para talleres recurrentes, a validar con caja.</span></div>
+    <div class="box a"><span class="code">Avisar</span><b>Producto otra vez disponible</b><span class="muted">7 cotizaciones se perdieron por falta de disponibilidad. Avisar a quienes lo pidieron cuando se repone (conecta con INV-02).</span></div>
+    <div class="box r"><span class="code">Condición legal</span><b>Autorización antes de campañas</b><span class="muted">8 de 12 clientes tienen autorización registrada. Los 4 restantes suman 11 ventas y 5,2 M COP (19 % de las ventas), incluido C009 con 6 compras. Regularizarlos primero, antes de enviarles promociones (Ley 1581 y opción de baja).</span></div>
+  </div>
+
+  <h3 class="sub">7.3 Medición de marketing</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Indicador</th><th>Hoy (calculado con las bases)</th><th>Meta propuesta a 90 días</th></tr></thead>
+    <tbody>
+      <tr><td>Interacciones con origen de contacto anotado</td><td><span class="pill r">170 de 204 (83 %)</span></td><td><span class="pill a">95 % o más</span></td></tr>
+      <tr><td>Cotizaciones con origen anotado</td><td><span class="pill r">73 de 96 (76 %)</span></td><td><span class="pill a">95 % o más</span></td></tr>
+      <tr><td>Cotizaciones perdidas con motivo registrado</td><td><span class="pill r">47 de 52 (90 %)</span></td><td><span class="pill a">100 %</span></td></tr>
+      <tr><td>Interacciones con campaña</td><td><span class="pill r">80 de 204</span></td><td><span class="pill a">Más del 90 %</span></td></tr>
+      <tr><td>Ventas atribuibles a una campaña</td><td><span class="pill r">11 de 44 (25 %)</span></td><td><span class="pill a">Más del 60 %</span></td></tr>
+      <tr><td>Retorno de pauta (ventas ÷ inversión)</td><td><span class="pill r">Frenos 0,09× · baterías 1,81×</span></td><td><span class="pill a">Toda campaña activa en 1,0× o más</span></td></tr>
+      <tr><td>Cotizaciones perdidas por respuesta tardía o sin seguimiento</td><td><span class="pill r">17 de 52</span></td><td><span class="pill a">5 o menos por trimestre</span></td></tr>
+      <tr><td>Primera respuesta en más de 2 h</td><td><span class="pill r">101 de 204 (50 %)</span></td><td><span class="pill a">Menos del 20 %</span></td></tr>
+      <tr><td>Clientes con más de una compra en el trimestre</td><td><span class="pill a">10 de 12 (83 %)</span></td><td><span class="pill a">Mantener y reducir el intervalo de 15 días</span></td></tr>
+      <tr><td>Calificación y reseñas en Google</td><td><span class="pill a">4,1 ★ · 63 reseñas</span></td><td><span class="pill a">Mantener 4,1 o más y sumar reseñas cada mes</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<br>
+<!-- 8. Arquitectura -->
+<section class="card" id="arquitectura">
+  <h2>8 · Arquitectura propuesta y experiencia del cliente</h2>
+  <p class="muted">Una sola solución, no siete herramientas: hoy 5 pasos de la información son manuales (TEC-01). La propuesta conecta canales, bandeja, registro, inventario y contabilidad, y cabe en el presupuesto (pagos mensuales, una contratación, capacitación en jornada, GER-02). Es un diseño conceptual, no un sistema construido.</p>
+  <div class="svgw"><svg viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura propuesta de Carsystem">
+    <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#14265c"/></marker></defs>
+    <g font-family="Arial,sans-serif" font-size="12" fill="#16203a">
+      <text x="10" y="18" font-weight="700" fill="#14265c">CANALES</text><text x="215" y="18" font-weight="700" fill="#14265c">ATENCIÓN</text><text x="470" y="18" font-weight="700" fill="#14265c">REGISTRO ÚNICO</text><text x="725" y="18" font-weight="700" fill="#14265c">SISTEMAS Y DECISIÓN</text>
+      <g fill="#e7f0fd" stroke="#1d5fbf"><rect x="10" y="28" width="160" height="36" rx="8"/><rect x="10" y="72" width="160" height="36" rx="8"/><rect x="10" y="116" width="160" height="36" rx="8"/><rect x="10" y="160" width="160" height="36" rx="8"/><rect x="10" y="204" width="160" height="36" rx="8"/><rect x="10" y="248" width="160" height="36" rx="8"/></g>
+      <text x="20" y="50">Instagram y Facebook</text><text x="20" y="94">Perfil de Google</text><text x="20" y="138">WhatsApp Business</text><text x="20" y="182">Teléfono</text><text x="20" y="226">Correo</text><text x="20" y="270">Mostrador</text>
+      <rect x="215" y="28" width="215" height="256" rx="10" fill="#fff4e8" stroke="#f58220" stroke-width="2"/>
+      <text x="227" y="52" font-weight="700">WhatsApp Business de la empresa</text>
+      <text x="227" y="76">• Etiqueta de origen obligatoria</text><text x="227" y="96">• Reparto de chats por asesor</text><text x="227" y="116">• Respuesta automática fuera</text><text x="227" y="132">  de horario (L–V 7:30–18:00,</text><text x="227" y="148">  sáb 7:30–13:00)</text><text x="227" y="168">• Catálogo de 12 referencias</text><text x="227" y="188">• Lista de difusión oficial</text><text x="227" y="208">  (142 talleres, con autorización)</text><text x="227" y="228">• Seguimiento a cotizaciones</text><text x="227" y="248">  abiertas y posventa (3 días)</text>
+      <rect x="470" y="28" width="205" height="124" rx="10" fill="#e7f0fd" stroke="#1d5fbf" stroke-width="2"/>
+      <text x="482" y="52" font-weight="700">Cotizaciones y clientes</text><text x="482" y="74">Origen, asesor, hora, resultado,</text><text x="482" y="92">motivo y autorización de datos.</text><text x="482" y="112">Una sola hoja o CRM ligero,</text><text x="482" y="130">con roles y verificación en 2 pasos.</text>
+      <rect x="470" y="164" width="205" height="120" rx="10" fill="#e7f0fd" stroke="#1d5fbf" stroke-width="2"/>
+      <text x="482" y="188" font-weight="700">Inventario</text><text x="482" y="210">Conteo cíclico, mínimos con alerta</text><text x="482" y="228">y un solo responsable de stock.</text><text x="482" y="248">Lector de códigos (hoy sin uso)</text><text x="482" y="266">con código interno por SKU.</text>
+      <rect x="725" y="28" width="245" height="124" rx="10" fill="#eef7f0" stroke="#2e8b57" stroke-width="2"/>
+      <text x="737" y="52" font-weight="700">Contabilidad y facturación</text><text x="737" y="74">Se alimenta de la venta ganada,</text><text x="737" y="92">sin digitar de nuevo.</text><text x="737" y="112">Copias automáticas del</text><text x="737" y="130">proveedor.</text>
+      <rect x="725" y="164" width="245" height="120" rx="10" fill="#eef7f0" stroke="#2e8b57" stroke-width="2"/>
+      <text x="737" y="188" font-weight="700">Tablero semanal</text><text x="737" y="210">Cierre por tiempo de respuesta,</text><text x="737" y="228">retorno por campaña, stock,</text><text x="737" y="248">recompra y PQR abiertas.</text>
+      <g stroke="#14265c" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M172 156H213"/><path d="M432 90H468"/><path d="M432 224H468"/><path d="M677 90H723"/><path d="M677 224H723"/><path d="M572 154V162"/></g>
+      <rect x="10" y="300" width="960" height="96" rx="10" fill="#fdeaea" stroke="#c81e1e" stroke-width="2"/>
+      <text x="22" y="322" font-weight="700" fill="#c81e1e">Seguridad y continuidad en todas las capas</text>
+      <text x="22" y="342">Verificación en 2 pasos · gestor de contraseñas · cuentas de la empresa (no personales) · PC con soporte</text>
+      <text x="22" y="360">Copias automáticas de hojas, PDF y chats · Wi-Fi separada para clientes · UPS en mostrador · datos móviles de respaldo</text>
+      <text x="22" y="378">Verificación por segundo canal de cambios de pago · registro de autorización de datos (Ley 1581)</text>
+    </g></svg></div>
+
+  <h3 class="sub">Escalamiento de la arquitectura: de la base a la operación en crecimiento</h3>
+  <p class="muted">Se mantiene el mismo diseño (canales → atención → registro único → sistemas) y en cada fase se reemplaza la pieza que se queda corta. Las señales para pasar de fase son umbrales sugeridos que se deben validar con los datos del negocio.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px">
+    <div class="box a">
+      <span class="code">Fase 1 · Base (hoy)</span>
+      <b style="font-size:14px">Ordenar y dejar de digitar dos veces</b>
+      <ul class="muted" style="margin:4px 0 6px 16px;padding:0;line-height:1.5">
+        <li><b>Atención:</b> WhatsApp Business con etiquetas y respuesta automática</li>
+        <li><b>Registro:</b> una sola hoja o CRM ligero</li>
+        <li><b>Inventario:</b> conteo cíclico y mínimos con alerta</li>
+        <li><b>Decisión:</b> tablero semanal en hoja</li>
+        <li><b>Seguridad:</b> verificación en 2 pasos y copias automáticas</li>
+      </ul>
+      <span class="muted"><b>Se justifica mientras:</b> 1 a 3 asesores y un solo punto de venta.</span>
+    </div>
+    <div class="box y">
+      <span class="code">Fase 2 · Crecimiento</span>
+      <b style="font-size:14px">Automatizar y conectar</b>
+      <ul class="muted" style="margin:4px 0 6px 16px;padding:0;line-height:1.5">
+        <li><b>Atención:</b> WhatsApp Business API con bandeja compartida y reparto automático</li>
+        <li><b>Registro:</b> CRM con embudo, recordatorios y posventa automática</li>
+        <li><b>Inventario:</b> lector de códigos y SKU único conectado a la cotización</li>
+        <li><b>Sistemas:</b> facturación electrónica integrada y tablero que se actualiza solo</li>
+        <li><b>Seguridad:</b> roles por usuario y bitácora de cambios</li>
+      </ul>
+      <span class="muted"><b>Señal para pasar:</b> más de 3 asesores, respuesta fuera de 2 h varias semanas seguidas o diferencias de stock recurrentes.</span>
+    </div>
+    <div class="box o">
+      <span class="code">Fase 3 · Escala</span>
+      <b style="font-size:14px">Vender y decidir con datos</b>
+      <ul class="muted" style="margin:4px 0 6px 16px;padding:0;line-height:1.5">
+        <li><b>Canales:</b> catálogo en línea para talleres con cotización de autoservicio</li>
+        <li><b>Atención:</b> asistente de IA para compatibilidad, con asesor que valida</li>
+        <li><b>Registro:</b> integración por API entre CRM, inventario y contabilidad</li>
+        <li><b>Decisión:</b> pronóstico de demanda, recompra y varias bodegas o sedes</li>
+        <li><b>Seguridad:</b> pruebas de recuperación y revisión periódica de accesos</li>
+      </ul>
+      <span class="muted"><b>Señal para pasar:</b> más de una sede o bodega, ventas a talleres recurrentes o pedidos que ya no caben en el chat.</span>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:8px"><b>Regla de escalamiento:</b> no se compra la siguiente fase hasta que la anterior cumpla sus indicadores (sección 9) y el registro único tenga datos limpios.</p>
+
+  <h3 class="sub">Experiencia del cliente: de descubrir a volver</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px">
+    <div class="box a"><span class="code">1 · Descubre</span><span class="muted">Instagram educativo, Perfil de Google con horarios y catálogo, referidos y difusión a talleres.</span></div>
+    <div class="box a"><span class="code">2 · Pregunta</span><span class="muted">Escribe al WhatsApp de la empresa; el chat se etiqueta con su origen y recibe respuesta en menos de 2 h o automática fuera de horario.</span></div>
+    <div class="box a"><span class="code">3 · Cotiza</span><span class="muted">El asesor ve existencias reales y compatibilidad; la cotización queda en el registro único.</span></div>
+    <div class="box a"><span class="code">4 · Compra y recibe</span><span class="muted">Se confirma la venta, se entrega (en el día en el área metropolitana) y se factura sin digitar de nuevo.</span></div>
+    <div class="box a"><span class="code">5 · Vuelve</span><span class="muted">Posventa a los 3 días, recordatorio hacia los 15 días y aviso cuando el repuesto vuelve a estar disponible.</span></div>
+  </div>
+</section>
+<br>
+<!-- 9. Plan e indicadores -->
+<section class="card" id="plan">
+&#x20;&#x20;<h2>9 · Plan, calendario, presupuesto e indicadores</h2>
+&#x20;&#x20;<div class="grid3">
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">Semana 1</span><b>Inventario</b><span>Conteo cíclico y stock mínimo real.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">Semana 2</span><b>Respuesta</b><span>Turnos y etiquetas por canal.</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">Semanas 3–4</span><b>Medición</b><span>Campañas por canal y autorización de datos.</span></div>
+&#x20;&#x20;</div>
+&#x20;&#x20;<div class="grid4" style="margin-top:10px">
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="v">38 M COP</span>Presupuesto año 1</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="v">1 persona</span>Contratación máxima</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="v">90 días</span>Piloto visible</div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="v">1–31 dic</span>Sin cambios grandes</div>
+&#x20;&#x20;</div>
+&#x20;&#x20;<table style="margin-top:10px">
+&#x20;&#x20;&#x20;&#x20;<thead><tr><th>Indicador</th><th>Hoy</th><th>Meta</th></tr></thead>
+&#x20;&#x20;&#x20;&#x20;<tbody>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Respuesta en cotizaciones perdidas</td><td><span class="pill r">9 h</span></td><td><span class="pill a">Menos de 2 h</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Diferencia de inventario</td><td><span class="pill r">−8,4 M</span></td><td><span class="pill a">0</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Interacciones con campaña</td><td><span class="pill r">80 de 204</span></td><td><span class="pill a">Más del 90 %</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Autorización de datos registrada</td><td><span class="pill r">8 de 12</span></td><td><span class="pill a">12 de 12</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Herramientas críticas con MFA (correo, WhatsApp Business, hojas)</td><td><span class="pill r">No activada en correo ni redes</span></td><td><span class="pill a">100 %</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Cuentas personales usadas para datos del negocio</td><td><span class="pill r">Hojas de cotización e inventario</span></td><td><span class="pill a">0</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Backups verificados (prueba de restauración)</td><td><span class="pill r">Última copia manual: 14 ago</span></td><td><span class="pill a">Uno por mes</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;<tr><td>Cambios de pago confirmados por segundo canal</td><td><span class="pill r">Sin control</span></td><td><span class="pill a">100 %</span></td></tr>
+&#x20;&#x20;&#x20;&#x20;</tbody>
+&#x20;&#x20;</table>
+
+  <h3 class="sub">Calendario del piloto (90 días)</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Fase</th><th>Fechas</th><th>Qué se hace</th><th>Responsable</th></tr></thead>
+    <tbody>
+      <tr><td><b>Preparación</b></td><td>1–31 dic 2026</td><td>Sin cambios grandes en la operación. Solo preparar: registrar autorizaciones pendientes, redactar la política de datos, elegir herramientas, capacitar.</td><td>Gerencia</td></tr>
+      <tr><td><b>Mes 1: orden</b></td><td>4 ene – 2 feb 2027</td><td>Conteo cíclico y stock mínimo real; cuentas empresariales y MFA; backups; línea base de recompra y reseñas.</td><td>Bodega y administración</td></tr>
+      <tr><td><b>Mes 2: respuesta y campañas</b></td><td>3 feb – 4 mar 2027</td><td>Turnos y etiquetas por canal; origen obligatorio; campañas medidas y regla de 1,0×.</td><td>Persona contratada (comercial y datos)</td></tr>
+      <tr><td><b>Mes 3: retención y cierre</b></td><td>5 mar – 3 abr 2027</td><td>Recordatorios, posventa, fidelización y referidos; medir y decidir qué se amplía.</td><td>Persona contratada y gerencia</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Distribución propuesta del presupuesto del año 1 (supuesto a ajustar)</h3>
+  <div class="grid4" style="margin-top:6px">
+    <div class="box a"><span class="v">13,3 M</span>Persona contratada (35 %)</div>
+    <div class="box a"><span class="v">11,4 M</span>Pauta (30 %)</div>
+    <div class="box a"><span class="v">5,7 M</span>Herramientas: WhatsApp Business, hojas, backup (15 %)</div>
+    <div class="box a"><span class="v">3,8 M</span>Seguridad y capacitación (10 %)</div>
+  </div>
+  <p class="muted" style="margin-top:6px">El 10 % restante (3,8 M) queda como reserva para imprevistos. Total: 38 M COP.</p>
+
+  <h3 class="sub">Riesgos del plan</h3>
+  <p class="muted">El personal no adopta los procesos: un responsable por control y revisión semanal de 15 minutos. Dependencia de una sola persona nueva: documentar cada proceso. Diciembre es temporada alta: por eso no se cambia nada grande antes del 4 de enero.</p>
+
+</section>
+<!-- 10. Disciplinas y conclusiones -->
+<section class="card" id="conclusiones">
+  <h2>10 · Aporte de las disciplinas, objetivos de la gerencia y conclusiones</h2>
+  <h3 class="sub">Objetivos de la gerencia y línea base (GER-01, GER-02)</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Objetivo de la gerencia</th><th>Línea base con las bases del expediente</th><th>Indicador de la propuesta</th></tr></thead>
+    <tbody>
+      <tr><td>OE-1 · Crecer 20 % las ventas en 2027</td><td>27,5 M COP en el trimestre (6,5, 7,8 y 13,2 M por mes)</td><td>Ventas mensuales y cierre por tiempo de respuesta</td></tr>
+      <tr><td>OE-2 · Responder con certeza</td><td>7 cotizaciones perdidas sin disponibilidad; 284 unidades en la hoja frente a 127 contadas</td><td>Diferencia hoja–conteo y referencias en o bajo el mínimo (hoy 4)</td></tr>
+      <tr><td>OE-3 · Recuperar y crecer en talleres</td><td>6 talleres con compra; la meta de la gerencia es 15 con compra mensual</td><td>Talleres con compra mensual y recompra</td></tr>
+      <tr><td>OE-4 · Atraer particulares de forma medible</td><td>Los particulares ya son el 41 % de las ventas (18 de 44): la meta de 1 de cada 3 ya se supera, así que conviene medir su origen y su recompra</td><td>Origen anotado y retorno por campaña</td></tr>
+      <tr><td>OE-5 · Decidir con información confiable</td><td>47 de 52 cotizaciones perdidas con motivo (90 %)</td><td>100 % de cotizaciones con resultado y motivo</td></tr>
+      <tr><td>OE-6 · Proteger la operación</td><td>Sin verificación en dos pasos en correo ni redes; última copia manual el 14 ago</td><td>MFA, copias verificadas y cambios de pago confirmados</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Aporte de cada disciplina</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead><tr><th>Disciplina</th><th>Aporte a la solución</th></tr></thead>
+    <tbody>
+      <tr><td>Marketing digital y contenidos</td><td>Origen por canal, campañas medidas, Perfil de Google y catálogo, contenido educativo y estrategia de retención.</td></tr>
+      <tr><td>E-commerce e innovación</td><td>Catálogo completo, condiciones para talleres y experiencia de compra de principio a fin.</td></tr>
+      <tr><td>IA y automatización</td><td>Etiquetado de origen, respuestas automáticas fuera de horario, recordatorios de reposición y resumen semanal de cotizaciones abiertas.</td></tr>
+      <tr><td>Desarrollo web y JavaScript</td><td>Esta página: simulaciones funcionales y prototipo del registro único y del tablero.</td></tr>
+      <tr><td>Cloud, redes y ciberseguridad</td><td>Accesos, copias, red, energía, verificación de pagos y cumplimiento de la Ley 1581.</td></tr>
+      <tr><td>Datos y análisis</td><td>Cruce de las 9 bases, línea base y metas medibles.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Conclusiones y siguiente paso</h3>
+  <p class="muted">1. El problema prioritario no es la falta de clientes sino que la información y la respuesta dependen de personas y herramientas sueltas: 17 de 52 ventas perdidas por respuesta o seguimiento, y 33 % de los contactos llegan fuera de horario. 2. Lo que ya funciona es barato: difusión a talleres, referidos y baterías. 3. La seguridad se resuelve con controles concretos (cuentas, copias, verificación de pagos), no con una certificación ISO 27001 en 90 días. 4. Siguiente paso: preparar diciembre sin cambios grandes y arrancar el piloto de 90 días el 4 de enero de 2027, con las metas de este documento como línea base a revisar.</p>
+</section>
+<br>
+<!-- 11. Correcciones en vivo -->
+<section class="card" id="vivo">
+&#x20;&#x20;<h2>11 · Errores corregidos, verificados en vivo</h2>
+&#x20;&#x20;<p class="muted">Versión anterior frente a la corrección, con cada afirmación respaldada por su código de evidencia. Cada corrección se verifica con los datos del expediente. Cambia entre <b>Antes</b> y <b>Corregido</b> o reproduce la secuencia: los conteos se recalculan en pantalla.</p>
+&#x20;&#x20;<div class="controls">
+&#x20;&#x20;&#x20;&#x20;<button id="vAntes" class="s">Antes</button>
+&#x20;&#x20;&#x20;&#x20;<button id="vCor">Corregido</button>
+&#x20;&#x20;&#x20;&#x20;<button id="vSeq">Reproducir secuencia</button>
+&#x20;&#x20;&#x20;&#x20;<span class="muted" id="vEstado">Modo: Antes</span>
+&#x20;&#x20;</div>
+&#x20;&#x20;<div class="grid2" style="margin-top:12px">
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">Antes · piezas</span><span class="v">3</span><span class="muted">Se clasificaban como piezas equivocadas o defectuosas (incluía también una unidad faltante)</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">Corregido · piezas</span><span class="v">2</span><span class="muted">Conector incompatible (PQR-02) y empaque abierto (PQR-10)</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box r"><span class="code">Antes · clientes</span><span class="v">4</span><span class="muted">Se decía "sin autorización" (negadas)</span></div>
+&#x20;&#x20;&#x20;&#x20;<div class="box a"><span class="code">Corregido · clientes</span><span class="v">0 negadas</span><span class="muted">4 están "no registrada": no se negó nada</span></div>
+&#x20;&#x20;</div>
+&#x20;&#x20;<table style="margin-top:12px">
+&#x20;&#x20;&#x20;&#x20;<thead><tr><th>PQR</th><th>Tipo</th><th>SKU</th><th>Venta</th><th>Clasificación en este modo</th></tr></thead>
+&#x20;&#x20;&#x20;&#x20;<tbody id="vPqr"></tbody>
+&#x20;&#x20;</table>
+&#x20;&#x20;<div class="log" id="vLog" role="log" aria-live="polite" style="height:120px"></div>
+</section>
+<!-- 12. Diagnóstico Comercial B2B y RevOps -->
+<section class="card" id="revops">
+  <div class="sec">Operaciones Comerciales · Outcomes y Benchmarks B2B</div>
+  <h2>12 · Marco de Diagnóstico Comercial B2B y RevOps</h2>
+  <p class="muted">Evaluación de los 5 pilares operativos de ventas y revenue operations (prospección, MQL vs. SQL, sales enablement, Sales Ops vs. RevOps y MEDDIC/MEDDPICC) aplicados al modelo B2B (talleres y flotillas) y B2B2C (particulares) de Carsystem, junto con benchmarks transversales de referencia y el prompt maestro reutilizable.</p>
+
+  <h3 class="sub">12.1 Los 5 pilares aplicados a Carsystem (Línea base vs. Outcomes)</h3>
+  <div class="grid2" style="margin-top:8px">
+    <div class="box a">
+      <span class="code">1 · Prospección</span>
+      <b>Outbound a talleres y canales Inbound</b>
+      <span class="muted"><b>Estado:</b> Difusión manual a 142 talleres desde celular personal (67 % cierre) + captación orgánica/pauta en Instagram y Google.<br>
+      <b>Outcome esperado:</b> Flujo predecible de contactos calificados, canal empresarial centralizado y 100 % de trazabilidad de origen.</span>
+    </div>
+    <div class="box r">
+      <span class="code">2 · MQL vs. SQL</span>
+      <b>Calificación y velocidad de respuesta</b>
+      <span class="muted"><b>Estado:</b> 204 interacciones (MQL) filtran a 96 cotizaciones (SQL: 47 %). El 50 % tarda &gt;2 h en responder, bajando el cierre de 73 % a 16 %.<br>
+      <b>Outcome esperado:</b> SLA de respuesta &lt;2 h dentro de horario y respuesta automática fuera de turno para sostener cierres &gt;65 %.</span>
+    </div>
+    <div class="box a">
+      <span class="code">3 · Sales Enablement</span>
+      <b>Habilitación del equipo comercial</b>
+      <span class="muted"><b>Estado:</b> Catálogo de WhatsApp desactualizado (9 de 12 SKU) y sin visibilidad real de stock (7 cotizaciones perdidas por disponibilidad).<br>
+      <b>Outcome esperado:</b> Catálogo vivo, guía de compatibilidad y consulta de stock en tiempo real para reducir tiempos de cotización y rampa de nuevos asesores.</span>
+    </div>
+    <div class="box r">
+      <span class="code">4 · Sales Ops vs. Revenue Ops</span>
+      <b>De hojas sueltas a ciclo unificado</b>
+      <span class="muted"><b>Estado:</b> 5 pasos manuales desconectados entre WhatsApp, hojas personales, inventario (−8,4 M COP) y contabilidad.<br>
+      <b>Outcome esperado:</b> Gobernanza única de datos (origen → cotización → venta → posventa a 3 días y recompra a ~15 días).</span>
+    </div>
+  </div>
+  <div class="box a" style="margin-top:10px">
+    <span class="code">5 · MEDDIC / MEDDPICC</span>
+    <b>Calificación estructurada en cuentas de talleres y flotillas</b>
+    <span class="muted"><b>Aplicación práctica:</b> Identificar el dolor operativo (urgencia del vehículo en elevador / <i>Identify Pain</i>), validar stock y tiempos de entrega (<i>Decision Criteria</i>), asegurar al jefe de taller como impulsor interno (<i>Champion</i>) y formalizar descuentos por volumen y condiciones de pago/facturación (<i>Economic Buyer &amp; Paper Process</i>).</span>
+  </div>
+
+  <h3 class="sub">12.2 Matriz de verificación y Benchmarks por derivado B2B</h3>
+  <div class="tw"><table style="margin-top:6px">
+    <thead>
+      <tr>
+        <th>Pilar</th>
+        <th>Métrica Clave (KPI)</th>
+        <th>Benchmark B2B<br>(SMB / Consultivo / Enterprise)</th>
+        <th>Carsystem Hoy vs. Meta</th>
+        <th>Señal de Alerta (Red Flag) y Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1. Métodos de Prospección</b></td>
+        <td>Tasa de respuesta y % de origen trazado</td>
+        <td>SMB: 8–15 % resp.<br>Consultivo: 5–10 %<br>Enterprise: 3–7 % ABM</td>
+        <td><span class="pill r">83 % origen</span> → <span class="pill a">≥ 95 %</span></td>
+        <td><b>Alerta:</b> Prospección en cuentas personales sin campaña.<br><b>Acción:</b> Listas oficiales con etiqueta obligatoria y Ley 1581.</td>
+      </tr>
+      <tr>
+        <td><b>2. MQL vs. SQL</b></td>
+        <td>Conversión MQL→SQL y tiempo de 1.ª respuesta</td>
+        <td>SMB: 35–50 % (&lt;15 min)<br>Consultivo: 25–40 % (&lt;2 h)<br>Enterprise: 15–25 % (&lt;4 h)</td>
+        <td><span class="pill r">47 % · 50 % &gt;2 h</span> → <span class="pill a">&lt; 2 h</span></td>
+        <td><b>Alerta:</b> 33 % de leads fuera de horario sin atención.<br><b>Acción:</b> SLA de turno, bots fuera de horario y reparto por carga.</td>
+      </tr>
+      <tr>
+        <td><b>3. Sales Enablement</b></td>
+        <td>Win rate por rapidez y tiempo de rampa</td>
+        <td>SMB: 25–35 % (rampa 1 mes)<br>Consultivo: 20–30 % (2–3 m)<br>Enterprise: 15–25 % (4–6 m)</td>
+        <td><span class="pill a">73 % (≤2 h)</span> vs. <span class="pill r">16 % (&gt;8 h)</span></td>
+        <td><b>Alerta:</b> Cotizar sin confirmar stock real.<br><b>Acción:</b> Catálogo actualizado (12 SKU) + playbook de objeciones.</td>
+      </tr>
+      <tr>
+        <td><b>4. Sales Ops vs. RevOps</b></td>
+        <td>Exactitud de inventario, atribución y recompra</td>
+        <td>Atribución: &gt;85 %<br>Descuadre stock: &lt;1 %<br>Retención B2B: &gt;80 %</td>
+        <td><span class="pill r">−8,4 M · 25 % atrib.</span> → <span class="pill a">0 · &gt;60 %</span></td>
+        <td><b>Alerta:</b> Doble digitación y sobrescritura de archivos.<br><b>Acción:</b> Registro único con roles, MFA y flujo a facturación.</td>
+      </tr>
+      <tr>
+        <td><b>5. MEDDIC / MEDDPICC</b></td>
+        <td>Precisión de forecast y tasa de recuperación</td>
+        <td>Forecast accuracy: &gt;85 %<br>Pérdidas sin motivo: 0 %<br>Ciclo reducido: −15 a −25 %</td>
+        <td><span class="pill r">17 perdidas por demora</span> → <span class="pill a">≤ 5</span></td>
+        <td><b>Alerta:</b> Cotizaciones abiertas sin seguimiento saliente.<br><b>Acción:</b> Checklist de dolor, urgencia, decisor y seguimiento a 24 h.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+</section>
+<br>
+<footer class="muted" style="text-align:center">Fuente: 9 bases CSV y Centro de Inteligencia del expediente Carsystem (julio a septiembre de 2026); las cifras de las secciones 2, 3 y 7 se recalcularon contra las bases. Cifras en pesos colombianos. Simulación de la lógica; no mide tráfico real. Metas, calendario y distribución del presupuesto son propuestas del piloto; las normas marcadas "Verificar" requieren confirmación legal.</footer>
+</main>
+<script>
+(function(){
+var CAP = 25, MIN = 1, MAX = 4, UP = 0.75, DOWN = 0.30, UP_EVAL = 3, DOWN_EVAL = 6, COOL_UP = 5, COOL_DOWN = 8, START_T = 2, HC = 2;
+var nodes = [], inflight = [], rr = 0, t = 0, total = 0, rejected = 0, reassigned = 0, highT = 0, lowT = 0, cool = 0;
+var hist = [];
+function drawHist(){var c=$('hist'); if(!c) return; var w=c.clientWidth,h=170; c.width=w; c.height=h; var g=c.getContext('2d');
+var L=40,R=w-30,top=14,bot=h-22,N=60;
+function y(v){return bot-(bot-top)*Math.min(v,1.2)/1.2;}
+function yn(k){return bot-(bot-top)*k/MAX;}
+function x(i){return R-(R-L)*(hist.length-1-i)/(N-1);}
+g.font='11px Arial'; g.lineWidth=1;
+g.fillStyle='rgba(200,30,30,.07)'; g.fillRect(L,top,R-L,y(UP)-top);
+g.fillStyle='rgba(21,128,61,.07)'; g.fillRect(L,y(DOWN),R-L,bot-y(DOWN));
+[[UP,'#c81e1e','75 % sube'],[DOWN,'#15803d','30 % baja']].forEach(function(a){g.strokeStyle=a[1];g.setLineDash([5,4]);g.beginPath();g.moveTo(L,y(a[0]));g.lineTo(R,y(a[0]));g.stroke();g.fillStyle=a[1];g.fillText(a[2],2,y(a[0])-3);});
+g.setLineDash([]); g.fillStyle='#4b5568'; g.fillText('Carga',2,top-3); g.fillText('Nodos',R-26,top-3);
+for(var k=1;k<=MAX;k++) g.fillText(String(k),R+8,yn(k)+4);
+g.strokeStyle='#14265c'; g.lineWidth=2; g.beginPath();
+hist.forEach(function(p,i){ var X=x(i); if(i===0) g.moveTo(X,yn(p.act)); else { g.lineTo(X,yn(hist[i-1].act)); g.lineTo(X,yn(p.act)); } }); g.stroke();
+g.strokeStyle='#1d5fbf'; g.lineWidth=2.5; g.beginPath();
+hist.forEach(function(p,i){ if(i===0) g.moveTo(x(i),y(p.load)); else g.lineTo(x(i),y(p.load)); }); g.stroke();
+hist.forEach(function(p,i){ if(!p.ev) return; g.fillStyle=p.ev==='u'?'#c81e1e':'#15803d'; g.font='bold 15px Arial'; g.fillText(p.ev==='u'?'▲':'▼',x(i)-6,y(p.load)+(p.ev==='u'?-6:16)); });
+g.font='11px Arial'; g.fillStyle='#4b5568'; g.fillText('azul = carga promedio · línea oscura = nodos activos · ▲ escala arriba · ▼ escala abajo (últimos 60 s)',L,h-6);
+}
+var alUpUntil = 0, alDownUntil = 0, limitMsg = '', paused = false;
+var ac = null, soundOn = true, prevUp = false, prevDown = false;
+var CANAL_PESOS = [
+{n:'WhatsApp', w:97, luz:'y', color:0xe0a800},
+{n:'Teléfono', w:38, luz:'y', color:0xe0a800},
+{n:'Instagram', w:36, luz:'v', color:0x15803d},
+{n:'Mostrador', w:16, luz:'y', color:0xe0a800},
+{n:'Facebook', w:10, luz:'v', color:0x15803d},
+{n:'Correo', w:7, luz:'y', color:0xe0a800}
+];
+var CANAL_TOTAL = CANAL_PESOS.reduce(function(s,c){return s+c.w;},0);
+function pickCanal(){
+var r = Math.random()*CANAL_TOTAL, acc = 0;
+for (var i=0;i<CANAL_PESOS.length;i++){ acc += CANAL_PESOS[i].w; if (r <= acc) return CANAL_PESOS[i]; }
+return CANAL_PESOS[CANAL_PESOS.length-1];
+}
+function renderCanalCounts(){
+var box = $('canalCounts'); if (!box) return;
+box.innerHTML = '';
+nodes.forEach(function(n){
+var cc = n.canalCounts || {};
+var verdes = 0, amarillos = 0;
+Object.keys(cc).forEach(function(k){
+var def = CANAL_PESOS.find(function(c){ return c.n===k; });
+if (def && def.luz==='v') verdes += cc[k]; else amarillos += cc[k];
+});
+var d = document.createElement('div');
+d.className = 'mcard' + (n.state==='off' ? '' : '');
+d.innerHTML = '<b>Nodo '+n.id+'</b><span class="n" style="color:#15803d">'+verdes+'</span> verde · <span class="n" style="color:#e0a800">'+amarillos+'</span> amarillo'+(verdes+amarillos?' · '+Math.round(verdes*100/(verdes+amarillos))+' % verde':'');
+box.appendChild(d);
+});
+}
+function unlock(){ try{ var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ac) ac = new A(); if (ac.state==='suspended') ac.resume(); }catch(e){} }
+['pointerdown','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev, unlock, {passive:true}); });
+var sIn = 0, sOut = 0, NOTE = [523,659,784,988];
+var SND = {'WhatsApp':[880,'sine'],'Teléfono':[440,'square'],'Instagram':[1175,'triangle'],'Mostrador':[330,'sawtooth'],'Facebook':[698,'sine'],'Correo':[587,'triangle']};
+function tone(f, st, dur, type, vol, pan){ var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + st;
+o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+o.connect(g); if (ac.createStereoPanner && pan!==undefined){ var pn = ac.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(ac.destination); } else g.connect(ac.destination); o.start(t0); o.stop(t0+dur+0.03); }
+function beep(kind, id, delay, canal){
+if (!soundOn || !ac || ac.state!=='running') return;
+try{
+if (kind==='in' || kind==='out'){ var d = SND[canal] || [660,'sine'], pan = -0.75 + (id-1)*0.5, v = (d[1]==='square'||d[1]==='sawtooth') ? 0.04 : 0.07;
+if (kind==='in') tone(d[0], delay, .08, d[1], v, pan); else tone(d[0]/2, delay, .11, d[1], v*1.1, pan); }
+else if (kind==='up'){ tone(660,0,.14,'triangle'); tone(880,.16,.14,'triangle'); tone(1175,.32,.22,'triangle'); }
+else if (kind==='down'){ tone(880,0,.14,'triangle'); tone(660,.16,.14,'triangle'); tone(440,.32,.22,'triangle'); }
+else if (kind==='fail'){ for (var k=0;k<3;k++) tone(300,k*.22,.16,'square',.12); }
+else if (kind==='max'){ tone(520,0,.55,'sawtooth',.09); }
+else if (kind==='rec'){ tone(523,0,.12); tone(784,.14,.2); }
+}catch(e){}
+}
+for (var i=0;i<MAX;i++) nodes.push({id:i+1, state: i===0?'on':'off', conns:0, served:0, down:false, downT:0, detected:false, startLeft:0, canalCounts:{}});
+var $ = function(id){ return document.getElementById(id); };
+var logEl = $('log');
+
+function log(msg, cls){
+var d = document.createElement('div'); if (cls) d.className = cls;
+d.textContent = '[' + String(t).padStart(3,'0') + 's] ' + msg;
+logEl.appendChild(d); while (logEl.childNodes.length > 150) logEl.removeChild(logEl.firstChild);
+logEl.scrollTop = logEl.scrollHeight;
+}
+function pool(){ return nodes.filter(function(n){ return n.state==='on' && !n.detected; }); }
+function countActive(){ return nodes.filter(function(n){ return n.state!=='off' && !(n.down && n.detected); }).length; }
+
+function pick(){
+var p = pool(); if (!p.length) return null;
+if ($('algo').value === 'lc') return p.reduce(function(a,b){ return b.conns < a.conns ? b : a; });
+var n = p[rr % p.length]; rr++; return n;
+}
+function assign(){
+var n = pick();
+if (!n){ rejected++; log('Petición rechazada: sin nodos disponibles','er'); return; }
+var canal = pickCanal();
+n.conns++; n.served++; total++;
+n.canalCounts[canal.n] = (n.canalCounts[canal.n] || 0) + 1;
+inflight.push({canal:canal.n, node:n.id, left: 2 + Math.floor(Math.random()*3)});
+spawnParticle(n.id, canal); beep('in', n.id, Math.min(sIn++, 11)*0.08, canal.n);
+renderCanalCounts();
+if (total % 4 === 0) log('Petición #' + total + ' entra por ' + canal.n + ' (trazabilidad ' + (canal.luz==='v'?'VERDE':'AMARILLO') + ') → Nodo ' + n.id, canal.luz==='v' ? 'ev' : '');
+}
+
+function tick(){
+if (paused) return;
+t++; sIn = 0; sOut = 0;
+nodes.forEach(function(n){
+if (n.down && !n.detected){ n.downT++; if (n.downT >= HC){ n.detected = true;
+log('Health check: Nodo '+n.id+' no responde, sale del pool','er'); beep('fail');
+inflight.forEach(function(f){ if (f.node===n.id){ var alt = pool(); if (alt.length){ var a = alt.reduce(function(x,y){ return y.conns<x.conns?y:x; }); f.node=a.id; a.conns++; reassigned++; } } });
+n.conns = 0; } }
+if (n.state==='start'){ n.startLeft--; if (n.startLeft<=0){ n.state='on'; log('Nodo '+n.id+' en servicio','ev'); } }
+});
+var rate = {bajo:2, medio:6, alto:12}[$('rate').value];
+var k = Math.max(0, Math.round(rate * (0.7 + Math.random()*0.6)));
+for (var j=0;j<k;j++) assign();
+inflight = inflight.filter(function(f){
+f.left--; if (f.left<=0){ var n = nodes[f.node-1]; if (n.conns>0) n.conns--; beep('out', f.node, 0.04 + Math.min(sOut++, 11)*0.08, f.canal); return false; } return true;
+});
+nodes.forEach(function(n){ if (n.state==='drain' && n.conns===0){ n.state='off'; log('Nodo '+n.id+' drenado y apagado'); } });
+
+var p = pool();
+var load = p.length ? p.reduce(function(s,n){ return s + n.conns; },0) / (p.length*CAP) : 0;
+if (cool>0) cool--;
+highT = load > UP ? highT+1 : 0;
+lowT = (load < DOWN && p.length>0) ? lowT+1 : 0;
+limitMsg = '';
+var act = countActive();
+if (highT >= UP_EVAL && cool===0){
+if (act < MAX){
+var off = nodes.find(function(n){ return n.state==='off'; });
+if (off){ off.state='start'; off.startLeft=START_T; off.down=false; off.detected=false; off.downT=0;
+cool = COOL_UP; highT = 0; alUpUntil = t+4;
+log('ESCALADO ↑ carga '+Math.round(load*100)+' % > 75 %. Inicia Nodo '+off.id,'ev'); }
+} else { highT = 0; limitMsg = 'Máximo: 4 nodos'; log('Carga alta: el grupo ya está en el máximo (4)','er'); beep('max'); }
+}
+if (lowT >= DOWN_EVAL && cool===0){
+if (act > MIN && p.length > 1){
+var v = p.reduce(function(a,b){ return b.conns<a.conns?b:a; });
+v.state='drain'; cool = COOL_DOWN; lowT = 0; alDownUntil = t+4;
+log('ESCALADO ↓ carga '+Math.round(load*100)+' % < 30 %. Nodo '+v.id+' drena','ev');
+} else if (act <= MIN){ lowT = 0; limitMsg = 'Mínimo: 1 nodo'; }
+}
+$('kTot').textContent = total; $('kRej').textContent = rejected; $('kRea').textContent = reassigned;
+$('kLoad').textContent = Math.round(load*100) + ' %';
+var up = t < alUpUntil, down = t < alDownUntil;
+$('alUp').classList.toggle('on', up); $('alDown').classList.toggle('on', down);
+if (up && !prevUp) beep('up'); if (down && !prevDown) beep('down');
+hist.push({load:load, act:countActive(), ev:(up&&!prevUp)?'u':(down&&!prevDown)?'d':''}); if (hist.length>60) hist.shift(); drawHist();
+var pl = pool().length, use = nodes.reduce(function(a,n){return a+(n.state==='on'||n.state==='drain'?n.conns:0);},0);
+$('capTxt').innerHTML = '<b>Capacidad del grupo:</b> '+(pl*CAP)+' conexiones ('+pl+' nodo'+(pl===1?'':'s')+' × '+CAP+') · <b>en uso:</b> '+use+' · <b>margen:</b> '+Math.max(0,pl*CAP-use);
+prevUp = up; prevDown = down;
+$('alUpS').textContent = up ? 'ACTIVA: se agrega un nodo' : 'Carga promedio mayor al 75 %';
+$('alDownS').textContent = down ? 'ACTIVA: se retira un nodo' : 'Carga promedio menor al 30 %';
+$('alLim').classList.toggle('on', !!limitMsg);
+$('alLimS').textContent = countActive() + ' de 4 activos' + (nodes.some(function(n){return n.down&&n.detected;})?' (hay nodo caído, se puede reemplazar)':'') + ' · mín 1, máx 4' + (limitMsg ? '. ' + limitMsg : '');
+renderButtons();
+}
+
+function renderButtons(){
+var box = $('nodebtns'); box.innerHTML = '';
+nodes.forEach(function(n){
+var b = document.createElement('button');
+var txt = n.state==='off' ? 'Nodo '+n.id+': apagado' : n.state==='start' ? 'Nodo '+n.id+': iniciando' : n.state==='drain' ? 'Nodo '+n.id+': drenando' : (n.down ? 'Nodo '+n.id+': caído' : 'Nodo '+n.id+': '+n.conns+' conexiones');
+b.textContent = txt; b.className = n.down ? 'r' : 's';
+if (n.state==='on' && !n.down){ b.textContent = 'Caer nodo '+n.id+' ('+n.conns+' conex.)'; b.className='r'; b.dataset.act='fail'; }
+else if (n.down){ b.textContent = 'Recuperar nodo '+n.id; b.className='s'; b.dataset.act='rec'; }
+else { b.disabled = true; }
+b.dataset.id = n.id; box.appendChild(b);
+});
+}
+$('nodebtns').addEventListener('click', function(e){
+var b = e.target.closest('button'); if (!b || !b.dataset.act) return;
+var n = nodes[Number(b.dataset.id)-1];
+if (b.dataset.act==='fail'){ n.down = true; n.downT = 0; log('Simulación: Nodo '+n.id+' deja de responder','er'); }
+else { n.down = false; n.detected = false; n.downT = 0; log('Nodo '+n.id+' recuperado, vuelve al pool'); beep('rec'); }
+renderButtons();
+});
+$('toggle').addEventListener('click', function(){ paused = !paused; this.textContent = paused ? 'Reanudar' : 'Pausar'; });
+$('snd').addEventListener('click', function(){ soundOn = !soundOn; this.textContent = 'Sonido: ' + (soundOn ? 'activado' : 'desactivado'); unlock(); if (soundOn) setTimeout(function(){ beep('up'); }, 80); });
+
+renderButtons();
+log('Lista la simulación. Hay 1 nodo activo. Sube el tráfico para ver el escalado.');
+setInterval(tick, 1000);
+
+// ---------- 3D: escena de balanceo ----------
+function loadThree(cb){
+if (window.THREE) return cb();
+var s = document.createElement('script');
+s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+s.onload = cb; s.onerror = function(){ var m1=$('msg1'); if(m1)m1.textContent = 'No se pudo cargar la escena 3D (requiere cdnjs). La simulación y el registro siguen funcionando.'; };
+document.head.appendChild(s);
+}
+
+loadThree(function(){
+if (!window.THREE) return;
+var T = window.THREE;
+var mm1=$('msg1'); if(mm1)mm1.style.display = 'none';
+var s1 = $('scene1');
+var r1 = new T.WebGLRenderer({antialias:true, alpha:true});
+r1.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+s1.appendChild(r1.domElement);
+var sc = new T.Scene();
+var cam = new T.PerspectiveCamera(42, 1, 0.1, 100);
+sc.add(new T.AmbientLight(0xffffff, 0.85));
+var dl = new T.DirectionalLight(0xffffff, 0.6); dl.position.set(4,8,6); sc.add(dl);
+var mat = function(c){ return new T.MeshStandardMaterial({color:c, roughness:0.45}); };
+// Clientes y balanceador
+var cli = new T.Mesh(new T.BoxGeometry(2,1.6,2), mat(0xdbe9ff)); cli.position.set(-7,0,0); sc.add(cli);
+var lb = new T.Mesh(new T.BoxGeometry(2.4,2.2,2.4), mat(0x14265c)); lb.position.set(0,0,0); sc.add(lb);
+var lbRing = new T.Mesh(new T.TorusGeometry(1.55,0.09,10,48),new T.MeshBasicMaterial({color:0x2563eb})); lbRing.position.set(0,0,1.35); sc.add(lbRing);
+var lbPorts=[-0.9,-0.3,0.3,0.9].map(function(x,i){var led=new T.Mesh(new T.SphereGeometry(0.13,12,12),new T.MeshBasicMaterial({color:[0x22c55e,0xeab308,0x38bdf8,0xa78bfa][i]}));led.position.set(x,-0.55,1.25);sc.add(led);return led;});
+// Nodos
+var nodeMeshes = nodes.map(function(n,i){
+var y = 3.6 - i*2.4;
+var box = new T.Mesh(new T.BoxGeometry(2.6,1.6,2), new T.MeshStandardMaterial({color:0x1d5fbf, roughness:0.4, transparent:true, opacity:0}));
+box.position.set(7,y,0); box.visible=false; sc.add(box);
+var fill = new T.Mesh(new T.BoxGeometry(2.2,0.2,2.1), new T.MeshStandardMaterial({color:0x9cc2ff}));
+fill.position.set(7,y-0.7,0); fill.visible=false; sc.add(fill);
+var edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2.6,1.6,2)), new T.LineBasicMaterial({color:0x14265c}));
+edge.position.set(7,y,0); sc.add(edge);
+var pts = [new T.Vector3(1.2,0,0), new T.Vector3(5.6,y,0)];
+var line = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({color:0x9cc2ff}));
+sc.add(line);
+var trk = new T.Mesh(new T.BoxGeometry(0.28,1.6,0.28), new T.MeshStandardMaterial({color:0xdde3f0})); trk.position.set(8.9,y,0); sc.add(trk);
+var gf = new T.Mesh(new T.BoxGeometry(0.3,1.6,0.3), new T.MeshStandardMaterial({color:0x1d5fbf})); sc.add(gf);
+[0.30,0.75].forEach(function(pp){ var tk = new T.Mesh(new T.BoxGeometry(0.8,0.05,0.36), new T.MeshBasicMaterial({color: pp>0.5?0xc81e1e:0x15803d})); tk.position.set(8.9,y-0.8+1.6*pp,0); sc.add(tk); });
+return {box:box, fill:fill, edge:edge, line:line, trk:trk, gf:gf, y:y, pt:new T.Vector3(7,y,0)};
+});
+// Cada nodo se representa como un asesor que recibe la petición.
+var advisorCards = nodeMeshes.map(function(m,i){
+  var d=document.createElement('div'); d.className='advisor-card';
+  d.innerHTML='<span class="bubble">✉</span><div class="avatar"><svg viewBox="0 0 64 64" width="54" height="54" role="img" aria-label="Asesor recibiendo un mensaje"><circle cx="32" cy="32" r="31" fill="#dbeafe"/><path d="M10 60c2-13 10-20 22-20s20 7 22 20" fill="#2563eb"/><path d="M20 25c0-11 5-17 13-17 9 0 14 7 13 18l-2 9H22z" fill="#334155"/><ellipse cx="32" cy="28" rx="12" ry="14" fill="#d9a47f"/><path d="M20 25c1-11 7-16 14-15 7 1 11 6 12 14-5-1-9-5-11-8-3 5-8 8-15 9" fill="#334155"/><circle cx="28" cy="28" r="1.2" fill="#1f2937"/><circle cx="37" cy="28" r="1.2" fill="#1f2937"/><path d="M29 35q3 2 6 0" stroke="#7c2d12" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M24 46l8 6 8-6" fill="#fff"/></svg></div><div class="advisor-name">Asesor '+(i+1)+'</div><div class="advisor-role">'+(['Ventas y cotizaciones','Atención y diagnóstico','Redes y nuevos contactos','Seguimiento y posventa'][i])+'</div><div class="advisor-state">En espera de activación</div>'; 
+  s1.appendChild(d); return d;
+});
+// Partículas
+var pOpts = {color:0x1d5fbf};
+var parts = [];
+for (var p=0;p<90;p++){ var m = new T.Mesh(new T.SphereGeometry(0.16,12,12), new T.MeshStandardMaterial(pOpts)); m.visible=false; sc.add(m); parts.push({m:m, live:false, born:0, target:1}); }
+spawnParticle = function(id, canal){
+var q = parts.find(function(x){ return !x.live; }); if (!q) return;
+q.live = true; q.born = performance.now(); q.target = id; q.canal=canal||null; q.m.visible = true;
+q.m.material.color.set(canal ? canal.color : 0x1d5fbf);
+var trace=$('traceLive'); if(trace) trace.textContent='Mensaje '+(canal?canal.n:'de entrada')+' en tránsito hacia el balanceador y luego al Asesor '+id+'. Sigue el color de la esfera.';
+};
+// Etiquetas HTML
+var labels = nodes.map(function(n){ var d = document.createElement('div'); d.className='lbl ok'; s1.appendChild(d); return d; });
+var cliLbl = document.createElement('div'); cliLbl.className='lbl ok'; cliLbl.textContent='Clientes'; s1.appendChild(cliLbl);
+var lbLbl = document.createElement('div'); lbLbl.className='lbl ok'; lbLbl.textContent='BALANCEADOR · distribuye por carga'; s1.appendChild(lbLbl);
+
+function resize1(){ var w = s1.clientWidth, h = s1.clientHeight; r1.setSize(w,h); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+window.addEventListener('resize', resize1); resize1();
+
+var DUR = 3600; // recorrido deliberadamente lento para observar cada etapa
+function frame(now){
+var camAng = now*0.00015;
+cam.position.set(Math.sin(camAng)*3, 2.2 + Math.sin(now*0.0004)*0.4, 17 + Math.cos(camAng)*1.5);
+cam.lookAt(0,0.6,0);
+// Nodos
+nodeMeshes.forEach(function(m,i){
+var n = nodes[i];
+var load = Math.min(1, n.conns/CAP);
+var off = n.state==='off', bad = n.down || n.detected, start = n.state==='start';
+m.box.visible = false; m.fill.visible = false; m.line.visible = !off; m.trk.visible = !off; m.gf.visible = !off;
+m.edge.visible = true;
+m.edge.material.color.set(off ? 0x9aa3b8 : 0x14265c);
+var col = off ? 0x9aa3b8 : bad ? 0x475569 : n.state==='drain' ? 0x7c3aed : load>0.75 ? 0xc81e1e : load>0.5 ? 0xf97316 : 0x1d5fbf;
+var gl = Math.max(0.02, load); m.gf.scale.y = gl; m.gf.position.set(8.9, m.y-0.8+0.8*gl, 0); m.gf.material.color.set(col);
+m.box.material.color.set(col);
+m.box.material.opacity = off ? 0.12 : (start ? (0.5 + 0.5*Math.sin(now*0.008)) : 1);
+m.box.material.transparent = true;
+m.fill.scale.x = Math.max(0.02, load);
+m.fill.position.x = 7 - (1 - Math.max(0.02,load))*1.1;
+m.fill.material.color.set(col===0x1d5fbf ? 0x9cc2ff : 0xffffff);
+m.line.material.color.set(bad ? 0xc81e1e : 0x9cc2ff);
+m.line.material.opacity = bad ? 0.9 : 0.6; m.line.material.transparent = true;
+m.box.position.y = m.y + Math.sin(now*0.002 + i)*0.05;
+labels[i].style.display = 'block';
+labels[i].className = 'lbl ' + ((bad || load>0.75) ? 'bad' : 'ok'); labels[i].style.opacity = off ? 0.55 : 1;
+labels[i].textContent = 'Asesor '+n.id+' · ' + (off?'disponible':bad?'NO DISPONIBLE':start?'preparando…':n.state==='drain'?'cerrando atención':n.conns+' mensajes · '+Math.round(load*100)+' %');
+project(labels[i], m.box.position.clone().add(new T.Vector3(0,2.1,0)));
+advisorCards[i].style.display = 'flex'; advisorCards[i].className='advisor-card '+(off?'standby ': '')+(bad?'critical':load>0.75?'warn':'');
+advisorCards[i].querySelector('.advisor-state').textContent=off?'En espera · se activa al escalar':bad?'No disponible':start?'Conectando…':n.state==='drain'?'Finalizando mensajes':n.conns+' en atención · '+Math.round(load*100)+' %';
+project(advisorCards[i],m.box.position.clone().add(new T.Vector3(0,0.15,0)));
+
+});
+project(cliLbl, cli.position.clone().add(new T.Vector3(0,1.3,0)));
+project(lbLbl, lb.position.clone().add(new T.Vector3(0,1.6,0)));
+// Partículas: cliente → balanceador → nodo
+parts.forEach(function(q){
+if (!q.live) return;
+var k = (now - q.born)/DUR;
+if (k>=1){ q.live=false; q.m.visible=false; return; }
+var pos;
+var tgt = nodeMeshes[q.target-1].pt;
+// 0–35 %: llega desde el canal; 35–58 %: se detiene en el balanceador;
+// 58–100 %: el balanceador entrega el mensaje al asesor.
+if (k<0.35){ var a=k/0.35; var e=a*a*(3-2*a); pos=new T.Vector3(-6+6*e,0,0); }
+else if(k<0.58){ pos=new T.Vector3(0,0,0); }
+else { var b=(k-0.58)/0.42; var eb=b*b*(3-2*b); pos=new T.Vector3(1.4+eb*(tgt.x-2.6),eb*tgt.y,0); }
+q.m.position.copy(pos);
+if(k>0.58 && k<0.99){var card=advisorCards[q.target-1]; if(card){card.classList.remove('receiving','receiving-yellow','receiving-red');card.classList.add(q.canal&&q.canal.luz==='v'?'receiving':q.canal&&q.canal.luz==='r'?'receiving-red':'receiving-yellow');card.querySelector('.advisor-state').textContent='Recibiendo '+(q.canal?q.canal.n:'mensaje')+' · '+(q.canal&&q.canal.luz==='v'?'VERDE':q.canal&&q.canal.luz==='r'?'ROJO':'AMARILLO');}}
+if(k>=0.99){var cardDone=advisorCards[q.target-1];if(cardDone)cardDone.classList.remove('receiving','receiving-yellow','receiving-red');}
+});
+r1.render(sc, cam);
+requestAnimationFrame(frame);
+}
+function project(el, v3){
+var v = v3.clone().project(cam);
+var w = s1.clientWidth, h = s1.clientHeight;
+el.style.left = ((v.x+1)/2*w) + 'px';
+el.style.top = ((1-v.y)/2*h) + 'px';
+}
+requestAnimationFrame(frame);
+
+// ---------- Tablero de tasa de cierre con cuatro asesores ----------
+/* Las tasas mostradas corresponden a franjas de respuesta, no a asesores individuales. */
+});
+var spawnParticle = function(id, canal){};
+})();
+</script>
+<script>
+/* Motor independiente de alarmas: cola priorizada y reproducción serial */
+(function(){
+  'use strict';
+  var entries = [
+    {id:'E01',name:'WhatsApp',freq:880,wave:'sine',pattern:[90,90]},
+    {id:'E02',name:'Teléfono',freq:440,wave:'square',pattern:[180,90,180]},
+    {id:'E03',name:'Instagram',freq:1175,wave:'triangle',pattern:[70,70,70,70]},
+    {id:'E04',name:'Mostrador',freq:330,wave:'sawtooth',pattern:[260]},
+    {id:'E05',name:'Facebook',freq:698,wave:'sine',pattern:[90,70,220]},
+    {id:'E06',name:'Correo',freq:587,wave:'triangle',pattern:[130,70,130,70,130]}
+  ];
+  var priority = {
+    verde:{label:'Informativa',rank:1,color:'green',mult:0.82},
+    amarillo:{label:'Advertencia',rank:2,color:'yellow',mult:1},
+    rojo:{label:'Crítica',rank:3,color:'red',mult:1.22}
+  };
+  var queue=[], history=[], active=null, audio=null, currentOsc=[], sequence=0, muted=false;
+  window.__carsystemAlarmBusy=false;
+  var $=function(id){return document.getElementById(id);};
+  function unlockAudio(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audio)audio=new AC();
+      if(audio.state==='suspended')audio.resume();
+      return audio.state==='running';
+    }catch(e){return false;}
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    document.addEventListener(ev,unlockAudio,{passive:true,once:true});
+  });
+  function stamp(){return new Date().toLocaleString('es-CO',{dateStyle:'short',timeStyle:'medium'});}
+  function addHistory(item,status){
+    history.unshift({date:stamp(),entry:item.entry.name,level:priority[item.level].label,event:item.event,status:status});
+    renderHistory();
+  }
+  function renderHistory(){
+    var body=$('alarmHistory');
+    if(!history.length){body.innerHTML='<tr><td colspan="5">Todavía no se han generado alarmas.</td></tr>';return;}
+    body.innerHTML='';
+    history.slice(0,100).forEach(function(h){
+      var tr=document.createElement('tr');
+      [h.date,h.entry,h.level,h.event,h.status].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+      body.appendChild(tr);
+    });
+  }
+  function renderEntries(){
+    var root=$('alarmEntries');root.innerHTML='';
+    entries.forEach(function(entry){
+      var card=document.createElement('div');card.className='alarm-entry';card.id='alarm-card-'+entry.id;
+      var title=document.createElement('h3');title.textContent=entry.id+' · '+entry.name;card.appendChild(title);
+      var label=document.createElement('label');label.textContent='Prioridad del evento';
+      var select=document.createElement('select');select.id='alarm-level-'+entry.id;
+      [['verde','Verde · Informativa'],['amarillo','Amarillo · Advertencia'],['rojo','Rojo · Crítica']].forEach(function(opt){
+        var o=document.createElement('option');o.value=opt[0];o.textContent=opt[1];select.appendChild(o);
+      });
+      select.value='amarillo';label.appendChild(select);card.appendChild(label);
+      var state=document.createElement('div');state.className='alarm-state';state.id='alarm-state-'+entry.id;state.textContent='Sin alertas pendientes';card.appendChild(state);
+      var actions=document.createElement('div');actions.className='alarm-actions';
+      var test=document.createElement('button');test.type='button';test.className='alarm-test';test.textContent='Probar';test.addEventListener('click',function(){trigger(entry,select.value,'Prueba manual');});
+      var fire=document.createElement('button');fire.type='button';fire.textContent='Activar';fire.addEventListener('click',function(){trigger(entry,select.value,'Alerta de entrada');});
+      var ack=document.createElement('button');ack.type='button';ack.className='alarm-ack';ack.textContent='Reconocer';ack.addEventListener('click',function(){acknowledge(entry);});
+      var silence=document.createElement('button');silence.type='button';silence.className='alarm-silence';silence.textContent='Silenciar';silence.addEventListener('click',function(){silenceEntry(entry);});
+      [test,fire,ack,silence].forEach(function(b){actions.appendChild(b);});card.appendChild(actions);root.appendChild(card);
+    });
+  }
+  function setState(entry,text,color){
+    var el=$('alarm-state-'+entry.id);if(!el)return;
+    el.textContent=text;el.className='alarm-state '+(color||'');
+    var card=$('alarm-card-'+entry.id);if(card)card.classList.toggle('active',!!color);
+  }
+  function updateQueue(){
+    window.__carsystemAlarmBusy=!!active;
+    $('alarmQueueCount').textContent='Cola: '+queue.length+' · Activas: '+(active?1:0);
+    $('alarmNow').textContent=active?active.entry.name+' ('+priority[active.level].label+')':'Sin alarmas en reproducción';
+    $('alarmNext').textContent=queue.length?'Siguiente: '+queue[0].entry.name+' · '+priority[queue[0].level].label:'La cola está vacía.';
+  }
+  function trigger(entry,level,eventName){
+    var item={seq:++sequence,entry:entry,level:level,event:eventName,created:Date.now(),status:'En cola'};
+    queue.push(item);
+    queue.sort(function(a,b){return priority[b.level].rank-priority[a.level].rank||a.created-b.created;});
+    addHistory(item,'En cola');
+    setState(entry,'En cola · '+priority[level].label,priority[level].color);
+    updateQueue();playNext();
+  }
+  function playTone(freq,wave,duration){
+    return new Promise(function(resolve){
+      if(muted||!unlockAudio()){setTimeout(resolve,duration+35);return;}
+      try{
+        var osc=audio.createOscillator(),gain=audio.createGain();
+        osc.type=wave;osc.frequency.value=freq;
+        gain.gain.setValueAtTime(0.0001,audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12,audio.currentTime+0.015);
+        gain.gain.setValueAtTime(0.12,audio.currentTime+Math.max(0.025,duration/1000-0.025));
+        gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+duration/1000);
+        osc.connect(gain);gain.connect(audio.destination);currentOsc.push(osc);
+        osc.onended=function(){currentOsc=currentOsc.filter(function(x){return x!==osc;});resolve();};
+        osc.start();osc.stop(audio.currentTime+duration/1000+0.02);
+      }catch(e){setTimeout(resolve,duration+35);}
+    });
+  }
+  function pause(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+  async function playItem(item){
+    var base=item.entry.freq*priority[item.level].mult;
+    for(var i=0;i<item.entry.pattern.length;i++){
+      if(!active||active.seq!==item.seq||item.status!=='En reproducción')return;
+      await playTone(base,item.entry.wave,item.entry.pattern[i]);
+      if(i<item.entry.pattern.length-1)await pause(85);
+    }
+  }
+  async function playNext(){
+    if(active||!queue.length)return;
+    active=queue.shift();var item=active;active.status='En reproducción';
+    addHistory(active,'En reproducción');setState(active.entry,'Reproduciendo · '+priority[active.level].label,priority[active.level].color);updateQueue();
+    await playItem(active);
+    if(active&&active.seq===item.seq&&active.status==='En reproducción'){
+      active.status='Reproducida';addHistory(active,'Reproducida');
+      setState(active.entry,'Reproducida · pendiente de reconocimiento',priority[active.level].color);
+      active=null;updateQueue();playNext();
+    }
+  }
+  function stopAudio(){
+    currentOsc.forEach(function(o){try{o.stop();}catch(e){}});
+    currentOsc=[];
+  }
+  function acknowledge(entry){
+    var found=false;
+    if(active&&active.entry.id===entry.id){
+      active.status='Reconocida';addHistory(active,'Reconocida');active=null;stopAudio();found=true;
+    }
+    var keep=[];
+    queue.forEach(function(q){if(q.entry.id===entry.id){q.status='Reconocida';addHistory(q,'Reconocida');found=true;}else keep.push(q);});
+    queue=keep;setState(entry,found?'Reconocida':'Sin alertas pendientes','');updateQueue();playNext();
+  }
+  function silenceEntry(entry){
+    var found=false;
+    if(active&&active.entry.id===entry.id){
+      active.status='Silenciada';addHistory(active,'Silenciada');active=null;stopAudio();found=true;
+    }
+    var keep=[];
+    queue.forEach(function(q){if(q.entry.id===entry.id){q.status='Silenciada';addHistory(q,'Silenciada');found=true;}else keep.push(q);});
+    queue=keep;setState(entry,found?'Silenciada':'Sin sonido pendiente','');updateQueue();playNext();
+  }
+  $('alarmAll').addEventListener('click',function(){
+    unlockAudio();entries.forEach(function(e){trigger(e,$('alarm-level-'+e.id).value,'Prueba simultánea');});
+  });
+  $('alarmStopAll').addEventListener('click',function(){
+    if(active){active.status='Silenciada';addHistory(active,'Silenciada');active=null;}
+    queue.forEach(function(q){q.status='Silenciada';addHistory(q,'Silenciada');});
+    queue=[];stopAudio();entries.forEach(function(e){setState(e,'Silenciada','');});updateQueue();
+  });
+  renderEntries();renderHistory();updateQueue();
+})();
+</script>
+<script>
+(function(){
+var PQR = [
+{id:'PQR-01', tipo:'Garantía', sku:'EL-401', venta:'V040', ant:'Garantía de batería', cor:'Garantía de batería'},
+{id:'PQR-02', tipo:'Reclamo', sku:'EL-402', venta:'V024', ant:'Pieza equivocada o defectuosa', cor:'Pieza equivocada (conector)'},
+{id:'PQR-03', tipo:'Queja', sku:'FI-601', venta:'V028', ant:'Queja de producto FI-601', cor:'Queja de domicilio (no de producto)'},
+{id:'PQR-04', tipo:'Reclamo', sku:'RE-501', venta:'V007', ant:'Pieza equivocada o defectuosa', cor:'Unidad faltante'},
+{id:'PQR-05', tipo:'Petición', sku:'FI-601', venta:'V017', ant:'Petición de factura', cor:'Petición de factura'},
+{id:'PQR-06', tipo:'Queja', sku:'MO-202', venta:'V029', ant:'Queja de entrega', cor:'Queja de entrega'},
+{id:'PQR-07', tipo:'Garantía', sku:'EL-401', venta:'V042', ant:'Garantía de batería', cor:'Garantía de batería'},
+{id:'PQR-08', tipo:'Petición', sku:'FI-602', venta:'V012', ant:'Petición sin responsable', cor:'Petición sin responsable'},
+{id:'PQR-09', tipo:'Queja', sku:'RE-502', venta:'—', ant:'Queja con venta inexistente', cor:'Queja sin venta asociada'},
+{id:'PQR-10', tipo:'Reclamo', sku:'FR-101', venta:'V016', ant:'Pieza equivocada o defectuosa', cor:'Pieza defectuosa (caja abierta)'}
+];
+var CLIENTES = [
+{id:'C001',autoriza:'Sí'},{id:'C002',autoriza:'No registrado'},{id:'C003',autoriza:'Sí'},{id:'C004',autoriza:'Sí'},
+{id:'C005',autoriza:'Sí'},{id:'C006',autoriza:'No registrado'},{id:'C007',autoriza:'Sí'},{id:'C008',autoriza:'Sí'},
+{id:'C009',autoriza:'No registrado'},{id:'C010',autoriza:'Sí'},{id:'C011',autoriza:'Sí'},{id:'C012',autoriza:'No registrado'}
+];
+var $ = function(id){ return document.getElementById(id); };
+var mode = 'antes', timer = null, seqIdx = 0;
+
+function count(fn){ return PQR.filter(fn).length; }
+function animateTo(el, target){
+var from = parseInt(el.textContent,10) || 0, start = performance.now(), dur = 500;
+function step(now){
+var k = Math.min(1,(now-start)/dur), v = Math.round(from + (target-from)*(1-Math.pow(1-k,3)));
+el.textContent = v; if (k<1) requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+}
+function vlog(msg, cls){
+var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = msg;
+var l = $('vLog'); l.appendChild(d); while (l.childNodes.length>80) l.removeChild(l.firstChild); l.scrollTop = l.scrollHeight;
+}
+
+function render(){
+var isCor = mode==='corregido';
+$('vEstado').textContent = 'Modo: ' + (isCor ? 'Corregido' : 'Antes');
+$('vAntes').className = isCor ? 's' : '';
+$('vCor').className = isCor ? '' : 's';
+var tb = $('vPqr'); tb.innerHTML = '';
+PQR.forEach(function(r){
+var tr = document.createElement('tr');
+var txt = isCor ? r.cor : r.ant;
+var bad = !isCor && /equivocada o defectuosa|inexistente|de producto/.test(r.ant);
+var fixed = isCor && r.cor!==r.ant;
+tr.innerHTML = '<td>'+r.id+'</td><td>'+r.tipo+'</td><td>'+r.sku+'</td><td>'+r.venta+'</td><td><span class="pill '+(bad?'r':fixed?'a':'n')+'">'+txt+'</span></td>';
+tb.appendChild(tr);
+});
+}
+
+function verify(i){
+var msgs = [
+'C1 · Clientes: "no registrada" no es "negada". Negadas: 0. No registradas: '+CLIENTES.filter(function(c){return c.autoriza==='No registrado';}).length+'.',
+'C2 · PQR-03 es una queja por costo de domicilio no informado, no de producto. Quejas de producto en FI-601: 0.',
+'C3 · Piezas equivocadas o defectuosas: 2 (PQR-02 conector, PQR-10 caja abierta). PQR-04 es unidad faltante.',
+'C4 · PQR-09 no tiene venta asociada. La corrección cambia la afirmación, no el conteo de quejas.',
+'C5 · Cada afirmación del diagnóstico lleva su código de evidencia (COT-01, INV-01, INC-02).'
+];
+vlog(msgs[i], 'ev');
+// Resalta la corrección actual
+}
+
+$('vAntes').addEventListener('click', function(){ stopSeq(); mode='antes'; render(); vlog('Modo Antes: versión anterior de los datos.'); });
+$('vCor').addEventListener('click', function(){ stopSeq(); mode='corregido'; render(); vlog('Modo Corregido: datos verificados contra el expediente.','ev'); });
+$('vSeq').addEventListener('click', function(){
+if (timer){ stopSeq(); return; }
+mode='antes'; render(); seqIdx = 0; vlog('Secuencia: se muestra cada corrección.');
+timer = setInterval(function(){
+if (seqIdx===0){ mode='antes'; render(); }
+else if (seqIdx===1){ mode='corregido'; render(); verify(0); }
+else if (seqIdx<=5){ verify(seqIdx-1); }
+seqIdx++;
+if (seqIdx>5){ stopSeq(); mode='corregido'; render(); vlog('Secuencia terminada. Todas las correcciones aplicadas.','ev'); }
+}, 2200);
+$('vSeq').textContent = 'Detener secuencia';
+});
+function stopSeq(){ if (timer){ clearInterval(timer); timer=null; $('vSeq').textContent='Reproducir secuencia'; } }
+
+render();
+})();
+</script>
+<script>
+// ---------- Tránsito por red de entrada (trazabilidad) ----------
+var CANALES_T = [{"n": "WhatsApp", "int": 97, "orig": 76, "camp": 19}, {"n": "Teléfono", "int": 38, "orig": 89, "camp": 45}, {"n": "Instagram", "int": 36, "orig": 94, "camp": 86}, {"n": "Mostrador", "int": 16, "orig": 81, "camp": 19}, {"n": "Facebook", "int": 10, "orig": 100, "camp": 100}, {"n": "Correo", "int": 7, "orig": 71, "camp": 14}];
+function luzDeT(p){ return p>=90 ? 'v' : (p>=70 ? 'y' : 'r'); }
+function renderTransitoT(){
+var box = document.getElementById('transito'); if (!box) return;
+box.innerHTML = '';
+var tot = 0, orig = 0, camp = 0;
+CANALES_T.forEach(function(c){
+tot += c.int; orig += Math.round(c.int*c.orig/100); camp += Math.round(c.int*c.camp/100);
+var l = luzDeT(c.orig);
+var d = document.createElement('div'); d.className = 'carril';
+d.innerHTML = '<span class="luz '+l+'"></span><div style="flex:1"><b>'+c.n+'</b><span>'+c.int+' interacciones · origen registrado '+c.orig+' % · con campaña '+c.camp+' %</span><div class="barra"><span class="'+l+'" style="width:'+c.orig+'%"></span></div></div>';
+box.appendChild(d);
+});
+var po = Math.round(orig/tot*100), pc = Math.round(camp/tot*100);
+document.getElementById('transTotal').innerHTML = '<b>Total:</b> '+tot+' interacciones. Origen registrado en '+po+' % de los casos (luz '+({v:'verde',y:'amarilla',r:'roja'}[luzDeT(po)]||luzDeT(po))+'). Con campaña asociada en '+pc+' %.';
+}
+renderTransitoT();
+</script>
+<br>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var items=links.map(function(a){return {a:a,el:document.querySelector(a.getAttribute('href'))};}).filter(function(x){return x.el;});
+  function spy(){
+    var y=window.scrollY+120,cur=items[0];
+    items.forEach(function(x){if(x.el.offsetTop<=y)cur=x;});
+    links.forEach(function(a){a.classList.remove('act');});
+    if(cur)cur.a.classList.add('act');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

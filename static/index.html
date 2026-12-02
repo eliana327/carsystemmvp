@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carsystem · Cotizador</title>
+<style>:root{--navy:#14265c;--azul:#1d5fbf;--rojo:#c81e1e;--line:#d5dbe7}body{margin:0;font:15px/1.5 Inter,Arial,sans-serif;background:#f5f7fb;color:#16203a}
+main{max-width:900px;margin:auto;padding:16px}header{background:var(--navy);color:#fff;padding:14px 18px}h2{color:var(--navy);margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}input,select,button,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);margin:3px 3px 3px 0}
+button{background:var(--azul);color:#fff;border:0;cursor:pointer}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+#msg{padding:10px;border-radius:10px;display:none}#msg.e{display:block;background:#fdeaea;color:var(--rojo)}#msg.o{display:block;background:#e7f0fd;color:var(--navy)}.h{display:none}</style></head><body>
+<header><b>Carsystem</b> · Cotizador <a href="diagnostico.html" style="color:#9cc2ff;float:right">Diagnóstico</a></header><main><div id="msg"></div>
+<section id="lg"><h2>Ingresar</h2><input id="u" placeholder="usuario (cliente, asesor o gerencia)"><input id="p" type="password" placeholder="clave"><button onclick="login()">Entrar</button></section>
+<div id="app" class="h"><section><h2>Buscar referencia</h2><input id="m" placeholder="marca"><input id="l" placeholder="línea"><input id="a" type="number" placeholder="año"><button onclick="buscar()">Buscar</button><table id="t"></table></section>
+<section><h2>Solicitar cotización</h2><input id="sku" placeholder="SKU"><select id="tc"><option value="particular">particular</option><option value="taller">taller</option></select>
+<select id="cn"><option>WhatsApp</option><option>Teléfono</option><option>Instagram</option><option>Mostrador</option><option>Facebook</option><option>Correo</option></select><input id="em" placeholder="correo"><br>
+<textarea id="nt" placeholder="Nota (opcional)" rows="2" style="width:90%"></textarea><br><label><input type="checkbox" id="au"> Autorizo el tratamiento de mis datos (Ley 1581)</label><br><button onclick="cotizar()">Cotizar</button></section>
+<section id="bj" class="h"><h2>Bandeja del asesor</h2><button onclick="bandeja()">Actualizar</button><table id="b"></table></section>
+<section id="rp" class="h"><h2>Indicadores</h2><button onclick="reporte()">Actualizar</button><pre id="r"></pre></section></div></main>
+<script>let T="",ROL="";const $=i=>document.getElementById(i),S=(t,c)=>{$("msg").textContent=t;$("msg").className=c};
+async function api(p,o={}){const r=await fetch("/api"+p,{...o,headers:{"Content-Type":"application/json",Authorization:"Bearer "+T}});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Revisa los datos del formulario.");return d}
+const run=async f=>{try{await f()}catch(e){S(e.message,"e")}};
+const row=(t,c)=>{const r=t.insertRow();c.forEach(x=>{const d=r.insertCell();x instanceof Node?d.append(x):d.textContent=x ?? ""});return r};
+const btn=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>run(f);return b};
+const login=()=>run(async()=>{const d=await api("/login",{method:"POST",body:JSON.stringify({usuario:$("u").value,clave:$("p").value})});T=d.token;ROL=d.rol;$("lg").className="h";$("app").className="";
+ if(ROL!="cliente"){$("bj").className="";bandeja()}if(ROL=="gerencia")$("rp").className="";S("Sesión iniciada como "+ROL,"o");buscar()});
+const buscar=()=>run(async()=>{const d=await api("/referencias?"+new URLSearchParams({marca:$("m").value,linea:$("l").value,anio:$("a").value}));const t=$("t");t.innerHTML="<tr><th>SKU</th><th>Nombre</th><th>Precio</th><th>Stock</th><th></th></tr>";
+ d.forEach(r=>row(t,[r.sku,r.nombre,r.precio,r.stock,btn("Cotizar",async()=>{$("sku").value=r.sku})]))});
+const cotizar=()=>run(async()=>{const d=await api("/cotizar",{method:"POST",body:JSON.stringify({sku:$("sku").value,tipo_cliente:$("tc").value,canal:$("cn").value,email:$("em").value||null,nota:$("nt").value,autoriza:$("au").checked})});
+ S(d.estado=="auto"?`Cotización #${d.id}: $${d.precio} válida hasta ${d.vigencia}`:d.mensaje,"o")});
+const bandeja=()=>run(async()=>{const d=await api("/bandeja"),t=$("b");t.innerHTML="<tr><th>#</th><th>SKU</th><th>Urgencia</th><th>Borrador</th><th></th></tr>";
+ d.forEach(r=>row(t,[r.id,r.sku,r.urgencia,r.borrador,btn("Ganada",async()=>{const p=prompt("Precio confirmado");await api(`/cotizaciones/${r.id}/cierre`,{method:"POST",body:JSON.stringify({resultado:"ganada",precio:+p})});bandeja()}),
+ btn("Perdida",async()=>{const m=prompt("Motivo de la pérdida");await api(`/cotizaciones/${r.id}/cierre`,{method:"POST",body:JSON.stringify({resultado:"perdida",motivo:m})});bandeja()})]))});
+const reporte=()=>run(async()=>{$("r").textContent=JSON.stringify(await api("/reporte"),null,2)});</script></body></html>

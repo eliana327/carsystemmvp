@@ -1,0 +1,11 @@
+id,tipo,sku,venta,ant,cor
+PQR-01,Garantía,EL-401,V040,Garantía de batería,Garantía de batería
+PQR-02,Reclamo,EL-402,V024,Pieza equivocada o defectuosa,"Pieza equivocada (conector)"
+PQR-03,Queja,FI-601,V028,Queja de producto FI-601,"Queja de domicilio (no de producto)"
+PQR-04,Reclamo,RE-501,V007,Pieza equivocada o defectuosa,Unidad faltante
+PQR-05,Petición,FI-601,V017,Petición de factura,Petición de factura
+PQR-06,Queja,MO-202,V029,Queja de entrega,Queja de entrega
+PQR-07,Garantía,EL-401,V042,Garantía de batería,Garantía de batería
+PQR-08,Petición,FI-602,V012,Petición sin responsable,Petición sin responsable
+PQR-09,Queja,RE-502,—,Queja con venta inexistente,Queja sin venta asociada
+PQR-10,Reclamo,FR-101,V016,Pieza equivocada o defectuosa,"Pieza defectuosa (caja abierta)"
